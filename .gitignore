@@ -1,0 +1,24 @@
+# dependências e builds
+node_modules/
+dist/
+
+# banco de dados e backups (dados de operação; o banco é recriado com npm run seed)
+*.sqlite
+*.sqlite3
+*.db
+backend/database/backups/
+
+# segredos
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# sistema operacional / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

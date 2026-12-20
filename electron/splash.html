@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<title>PDV Soares</title>
+<style>
+  :root{ --acc:#c8922a; --bg:#0d0d0b; --bg2:#1a1a17; --text:#e8e4dc; --text2:#9c9890; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{width:100%;height:100%;overflow:hidden;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Segoe UI',Tahoma,Arial,sans-serif;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    -webkit-app-region: drag;
+    border:1px solid #2a2a26;
+  }
+  .marca{ font-size:19px; font-weight:700; letter-spacing:.04em; color:var(--acc); margin-bottom:6px; }
+  .sub{ font-size:12px; color:var(--text2); margin-bottom:26px; }
+  .spinner{
+    width:28px; height:28px; border-radius:50%;
+    border:3px solid var(--bg2); border-top-color:var(--acc);
+    animation:girar .8s linear infinite; margin-bottom:16px;
+  }
+  @keyframes girar{ to{ transform:rotate(360deg); } }
+  #status{ font-size:12px; color:var(--text2); min-height:16px; }
+</style>
+</head>
+<body>
+  <div class="marca">PDV SOARES</div>
+  <div class="sub">Sistema de Ponto de Venda</div>
+  <div class="spinner"></div>
+  <div id="status">Iniciando servidor local...</div>
+</body>
+</html>

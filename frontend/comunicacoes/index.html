@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central de Comunicações — Supermercado Soares</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16243F;
+    --ink-soft:#5A6B8C;
+    --surface:#F4F6FB;
+    --card:#FFFFFF;
+    --border:#E3E8F0;
+
+    --amber:#F2A33D;  --amber-soft:#FCEFD9;
+    --blue:#3D6FB4;   --blue-soft:#E6EEF8;
+    --green:#1F9D7C;  --green-soft:#E1F4ED;
+    --coral:#E15554;  --coral-soft:#FBE7E6;
+    --purple:#6E5DC6; --purple-soft:#ECE8FA;
+
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+
+    --radius:12px;
+    --shadow-sm: 0 1px 2px rgba(22,36,63,.06);
+    --shadow-md: 0 8px 24px rgba(22,36,63,.10);
+    --shadow-lg: 0 16px 48px rgba(22,36,63,.18);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    background:var(--surface);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  button{ font-family:inherit; cursor:pointer; }
+  input, textarea{ font-family:inherit; }
+  ::selection{ background:var(--blue-soft); }
+
+  .icon{ width:18px; height:18px; flex-shrink:0; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .icon-sm{ width:15px; height:15px; }
+
+  /* ===================== APP SHELL ===================== */
+  .app{ height:100vh; display:flex; flex-direction:column; }
+
+  /* ---------- Topbar ---------- */
+  .topbar{
+    display:flex; align-items:center; gap:18px;
+    padding:12px 20px;
+    background:var(--card);
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+    z-index:30;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .brand-icon{
+    width:36px; height:36px; border-radius:10px;
+    background:var(--ink); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .brand-icon .icon{ width:20px; height:20px; }
+  .brand-text{ display:flex; flex-direction:column; line-height:1.25; }
+  .brand-text strong{ font-family:var(--font-display); font-size:15px; font-weight:700; letter-spacing:.01em; }
+  .brand-text span{ font-size:11.5px; color:var(--ink-soft); }
+
+  .btn-menu{
+    display:none; align-items:center; justify-content:center;
+    width:36px; height:36px; border-radius:10px; border:1px solid var(--border);
+    background:var(--card); color:var(--ink); flex-shrink:0;
+  }
+
+  .search-wrap{
+    flex:1; max-width:560px;
+    display:flex; align-items:center; gap:8px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:999px; padding:9px 16px;
+    color:var(--ink-soft);
+    transition:border-color .15s, background .15s;
+  }
+  .search-wrap:focus-within{ border-color:var(--blue); background:var(--card); }
+  .search-wrap .icon{ color:var(--ink-soft); }
+  .search-wrap input{
+    border:none; outline:none; background:transparent; width:100%;
+    font-size:13.5px; color:var(--ink);
+  }
+  .search-wrap input::placeholder{ color:#9AA8C2; }
+
+  .account-chip{
+    display:flex; align-items:center; gap:8px;
+    font-family:var(--font-mono); font-size:12px; color:var(--ink-soft);
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:999px; padding:7px 14px;
+    flex-shrink:0;
+  }
+  .account-dot{
+    width:8px; height:8px; border-radius:50%; background:var(--green);
+    animation:pulse-dot 1.8s infinite; flex-shrink:0;
+  }
+  @keyframes pulse-dot{
+    0%,100%{ box-shadow:0 0 0 0 rgba(31,157,124,.45); }
+    50%{ box-shadow:0 0 0 4px rgba(31,157,124,0); }
+  }
+
+  /* ---------- Body grid ---------- */
+  .body-grid{
+    flex:1; min-height:0;
+    display:grid;
+    grid-template-columns: 264px 380px 1fr;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    background:var(--card);
+    border-right:1px solid var(--border);
+    padding:18px 14px;
+    display:flex; flex-direction:column; gap:18px;
+    overflow-y:auto;
+  }
+
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    font-size:13.5px; font-weight:600;
+    border-radius:999px; border:1px solid transparent;
+    padding:11px 18px;
+    transition:transform .12s, box-shadow .12s, background .15s, border-color .15s, color .15s;
+    width:100%;
+  }
+  .btn:active{ transform:scale(.98); }
+  .btn-primary{ background:var(--ink); color:#fff; box-shadow:var(--shadow-sm); }
+  .btn-primary:hover{ box-shadow:var(--shadow-md); }
+  .btn-outline{ background:var(--card); color:var(--ink); border-color:var(--border); }
+  .btn-outline:hover{ border-color:var(--blue); color:var(--blue); }
+  .btn-ghost{ background:var(--surface); color:var(--ink-soft); border-color:var(--border); }
+  .btn-ghost:hover{ color:var(--ink); border-color:var(--ink); }
+  .btn-sm{ padding:8px 14px; font-size:12.5px; }
+
+  .sidebar-stack{ display:flex; flex-direction:column; gap:8px; }
+
+  .folder-nav{ display:flex; flex-direction:column; gap:3px; }
+  .folder-item{
+    display:flex; align-items:center; gap:10px;
+    width:100%; text-align:left;
+    border:none; background:transparent; color:var(--ink-soft);
+    font-size:13.5px; font-weight:500;
+    border-radius:10px; padding:10px 12px;
+    transition:background .15s, color .15s;
+  }
+  .folder-item:hover{ background:var(--surface); color:var(--ink); }
+  .folder-item.active{ background:var(--blue-soft); color:var(--blue); font-weight:600; }
+  .folder-item .icon{ color:inherit; }
+  .folder-item span:nth-child(2){ flex:1; }
+
+  .badge{
+    font-family:var(--font-mono); font-size:11px; font-weight:600;
+    background:var(--blue); color:#fff;
+    border-radius:999px; padding:2px 8px; min-width:20px; text-align:center;
+  }
+  .badge-muted{ background:var(--border); color:var(--ink-soft); }
+
+  .auto-section{ display:flex; flex-direction:column; gap:10px; }
+  .auto-section h3{
+    margin:0; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:#9AA8C2; padding:0 4px;
+  }
+  .chip-group{ display:flex; flex-direction:column; gap:6px; }
+  .chip{
+    display:flex; align-items:center; gap:9px;
+    border:1px solid var(--border); background:var(--card);
+    color:var(--ink); font-size:12.5px; font-weight:500;
+    border-radius:10px; padding:9px 12px; text-align:left;
+    transition:border-color .15s, background .15s;
+  }
+  .chip:hover{ border-color:var(--ink); background:var(--surface); }
+  .chip-dot{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .chip-dot.green{ background:var(--green); }
+  .chip-dot.coral{ background:var(--coral); }
+  .chip-dot.blue{ background:var(--blue); }
+  .chip-dot.purple{ background:var(--purple); }
+
+  /* ---------- Mail list ---------- */
+  .mail-list{
+    border-right:1px solid var(--border);
+    background:var(--card);
+    display:flex; flex-direction:column;
+    min-width:0;
+  }
+  .list-header{
+    padding:18px 18px 10px;
+    display:flex; flex-direction:column; gap:10px;
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+  }
+  .list-header h2{
+    margin:0; font-family:var(--font-display); font-size:18px; font-weight:700;
+  }
+  .list-filters{ display:flex; gap:6px; flex-wrap:wrap; }
+  .pill{
+    border:1px solid var(--border); background:var(--surface); color:var(--ink-soft);
+    font-size:12px; font-weight:600; border-radius:999px; padding:5px 12px;
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  .pill.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+
+  .list-items{ flex:1; overflow-y:auto; }
+
+  .list-item{
+    display:flex; gap:12px; align-items:flex-start;
+    padding:14px 18px; border-bottom:1px solid var(--border);
+    cursor:pointer; position:relative;
+    transition:background .12s;
+    animation:fade-in .25s ease;
+  }
+  .list-item:hover{ background:var(--surface); }
+  .list-item.active{ background:var(--blue-soft); }
+  .list-item.unread .list-item-name,
+  .list-item.unread .list-item-subject{ font-weight:700; color:var(--ink); }
+  .list-item.unread .list-item-subject{ color:var(--ink); }
+
+  .avatar{
+    width:38px; height:38px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-family:var(--font-display); font-weight:700; font-size:13px;
+  }
+  .avatar.lg{ width:46px; height:46px; font-size:15px; }
+
+  .list-item-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .list-item-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .list-item-name{ font-size:13.5px; color:var(--ink); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .list-item-time{ font-family:var(--font-mono); font-size:11px; color:var(--ink-soft); flex-shrink:0; }
+  .list-item-subject{ font-size:13px; color:var(--ink-soft); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .list-item-preview{ font-size:12.5px; color:#9AA8C2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .list-item-meta{ display:flex; gap:6px; align-items:center; margin-top:2px; flex-wrap:wrap; }
+
+  .unread-dot{
+    position:absolute; top:18px; right:14px;
+    width:9px; height:9px; border-radius:50%; background:var(--blue);
+  }
+
+  .tag{
+    font-size:10.5px; font-weight:700; letter-spacing:.03em; text-transform:uppercase;
+    border-radius:6px; padding:2px 7px;
+  }
+  .tag-green{ background:var(--green-soft); color:var(--green); }
+  .tag-coral{ background:var(--coral-soft); color:var(--coral); }
+  .tag-blue{ background:var(--blue-soft); color:var(--blue); }
+  .tag-purple{ background:var(--purple-soft); color:var(--purple); }
+  .tag-amber{ background:var(--amber-soft); color:#B5760E; }
+  .tag-ink{ background:var(--surface); color:var(--ink-soft); }
+
+  .status{
+    font-size:10.5px; font-weight:700; letter-spacing:.03em; text-transform:uppercase;
+    border-radius:6px; padding:2px 7px; display:inline-flex; align-items:center; gap:5px;
+  }
+  .status::before{ content:''; width:6px; height:6px; border-radius:50%; }
+  .status-amber{ background:var(--amber-soft); color:#B5760E; }
+  .status-amber::before{ background:var(--amber); animation:pulse-dot 1.4s infinite; }
+  .status-blue{ background:var(--blue-soft); color:var(--blue); }
+  .status-blue::before{ background:var(--blue); animation:pulse-dot 1.4s infinite; }
+  .status-green{ background:var(--green-soft); color:var(--green); }
+  .status-green::before{ background:var(--green); }
+  .status-coral{ background:var(--coral-soft); color:var(--coral); }
+  .status-coral::before{ background:var(--coral); }
+
+  .empty-state{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; gap:10px; padding:60px 30px; color:var(--ink-soft); height:100%;
+  }
+  .empty-state .icon{ width:34px; height:34px; color:#C7D2E5; }
+  .empty-state strong{ color:var(--ink); font-family:var(--font-display); font-size:15px; }
+  .empty-state p{ margin:0; font-size:13px; max-width:280px; line-height:1.5; }
+
+  /* ---------- Reader ---------- */
+  .reader{
+    overflow-y:auto; min-width:0;
+    background:var(--surface);
+  }
+  .reader-inner{ padding:26px 36px 60px; max-width:760px; margin:0 auto; }
+  .reader-close{
+    display:none; align-items:center; gap:6px;
+    border:none; background:transparent; color:var(--ink-soft);
+    font-size:13px; font-weight:600; padding:0 0 16px; margin-top:18px;
+  }
+  .reader-header h2{
+    margin:0 0 18px; font-family:var(--font-display); font-size:21px; font-weight:700; line-height:1.35;
+  }
+  .reader-meta{ display:flex; gap:14px; align-items:flex-start; margin-bottom:22px; }
+  .reader-meta-text{ display:flex; flex-direction:column; gap:3px; font-size:13.5px; padding-top:2px; }
+  .reader-meta-text .muted{ color:var(--ink-soft); font-size:12.5px; }
+  .reader-meta-text .addr{ font-family:var(--font-mono); font-size:12px; }
+
+  .timeline{
+    display:flex; align-items:center; gap:0;
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px 22px; margin-bottom:22px; box-shadow:var(--shadow-sm);
+  }
+  .timeline-step{ display:flex; flex-direction:column; align-items:center; gap:6px; flex-shrink:0; width:110px; text-align:center; }
+  .timeline-dot{
+    width:26px; height:26px; border-radius:50%; border:2px solid var(--border);
+    background:var(--card); display:flex; align-items:center; justify-content:center;
+    color:var(--ink-soft); flex-shrink:0;
+  }
+  .timeline-dot .icon{ width:13px; height:13px; }
+  .timeline-step.done .timeline-dot{ background:var(--green); border-color:var(--green); color:#fff; }
+  .timeline-step.failed .timeline-dot{ background:var(--coral); border-color:var(--coral); color:#fff; }
+  .timeline-step.active .timeline-dot{ border-color:var(--blue); color:var(--blue); animation:pulse-dot 1.4s infinite; }
+  .timeline-step-label{ font-size:12px; font-weight:600; color:var(--ink); }
+  .timeline-step-time{ font-family:var(--font-mono); font-size:10.5px; color:var(--ink-soft); }
+  .timeline-line{ flex:1; height:2px; background:var(--border); margin:0 -2px; position:relative; top:-15px; min-width:24px; }
+  .timeline-line.done{ background:var(--green); }
+  .timeline-line.failed{ background:var(--coral); }
+  .timeline-line.active{
+    background:linear-gradient(90deg, var(--green) 0%, var(--border) 50%, var(--border) 100%);
+    background-size:200% 100%;
+    animation:shimmer 1.4s linear infinite;
+  }
+  @keyframes shimmer{ to{ background-position:-200% 0; } }
+
+  .fail-banner{
+    display:flex; gap:10px; align-items:flex-start;
+    background:var(--coral-soft); color:#9C3A39; border-radius:var(--radius);
+    padding:14px 16px; margin-bottom:22px; font-size:13px; line-height:1.5;
+  }
+  .fail-banner .icon{ width:18px; height:18px; flex-shrink:0; margin-top:1px; }
+  .fail-banner strong{ display:block; margin-bottom:2px; }
+
+  .reader-body{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:24px 26px; font-size:14px; line-height:1.7; color:var(--ink);
+    white-space:pre-wrap; word-break:break-word; box-shadow:var(--shadow-sm);
+  }
+  .reader-actions{ display:flex; gap:10px; margin-top:22px; flex-wrap:wrap; }
+  .reader-actions .btn{ width:auto; }
+
+  /* ---------- Compose window ---------- */
+  .compose-overlay{
+    position:fixed; inset:0; background:rgba(22,36,63,.28);
+    display:none; align-items:flex-end; justify-content:flex-end;
+    padding:24px; z-index:100;
+  }
+  .compose-overlay.open{ display:flex; }
+  .compose{
+    width:480px; max-width:100%; max-height:calc(100vh - 48px);
+    background:var(--card); border-radius:var(--radius) var(--radius) 0 0;
+    box-shadow:var(--shadow-lg);
+    display:flex; flex-direction:column;
+    animation:slide-up .22s ease;
+    overflow:hidden;
+  }
+  @keyframes slide-up{ from{ transform:translateY(24px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
+  .compose-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 18px; background:var(--ink); color:#fff;
+    font-family:var(--font-display); font-weight:600; font-size:14px;
+  }
+  .icon-btn{
+    display:flex; align-items:center; justify-content:center;
+    width:28px; height:28px; border-radius:8px; border:none;
+    background:transparent; color:inherit; transition:background .15s;
+  }
+  .icon-btn:hover{ background:rgba(255,255,255,.12); }
+  .compose-body{ padding:14px 18px; display:flex; flex-direction:column; gap:0; overflow-y:auto; }
+  .compose-field{
+    display:flex; align-items:center; gap:10px;
+    border-bottom:1px solid var(--border); padding:10px 0;
+  }
+  .compose-field label{ font-size:12.5px; color:var(--ink-soft); font-weight:600; width:46px; flex-shrink:0; }
+  .compose-field input{
+    flex:1; border:none; outline:none; font-size:13.5px; color:var(--ink); background:transparent;
+  }
+  .compose-field input[readonly]{ color:var(--ink-soft); font-family:var(--font-mono); font-size:12.5px; }
+  .compose-self-link{
+    border:none; background:transparent; color:var(--blue); font-size:12px; font-weight:600;
+    padding:0; flex-shrink:0; text-decoration:underline; text-underline-offset:2px;
+  }
+  .compose-error{ color:var(--coral); font-size:12px; font-weight:600; padding:6px 0 0; display:none; }
+  .compose-error.show{ display:block; }
+  .compose textarea{
+    border:none; outline:none; resize:none; font-size:13.5px; color:var(--ink);
+    min-height:160px; padding:14px 0 4px; line-height:1.6; font-family:inherit;
+  }
+  .compose-footer{
+    padding:12px 18px; border-top:1px solid var(--border);
+    display:flex; justify-content:flex-end;
+  }
+  .compose-footer .btn{ width:auto; padding:10px 24px; }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; bottom:24px; left:24px; z-index:200;
+    background:var(--ink); color:#fff;
+    border-radius:10px; padding:12px 18px; font-size:13px; font-weight:500;
+    box-shadow:var(--shadow-lg);
+    display:flex; align-items:center; gap:10px;
+    transform:translateY(12px); opacity:0; transition:transform .25s, opacity .25s;
+  }
+  .toast.show{ transform:translateY(0); opacity:1; }
+  .toast .icon{ width:16px; height:16px; color:var(--green); flex-shrink:0; }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width:1180px){
+    .body-grid{ grid-template-columns:236px 320px 1fr; }
+  }
+
+  @media (max-width:1000px){
+    .body-grid{ grid-template-columns:220px 1fr; }
+    .reader{
+      position:fixed; top:65px; right:0; bottom:0; left:0;
+      transform:translateX(100%); transition:transform .25s ease;
+      z-index:40; background:var(--surface);
+    }
+    .reader.open{ transform:translateX(0); }
+    .reader-close{ display:flex; }
+  }
+
+  @media (max-width:720px){
+    .body-grid{ grid-template-columns:1fr; }
+    .sidebar{
+      position:fixed; top:65px; bottom:0; left:0; width:264px;
+      transform:translateX(-100%); transition:transform .25s ease;
+      z-index:50; box-shadow:var(--shadow-lg);
+    }
+    .sidebar.open{ transform:translateX(0); }
+    .mail-list{ border-right:none; }
+    .btn-menu{ display:flex; }
+    .account-chip span{ display:none; }
+    .reader{ top:113px; }
+    .compose-overlay{ padding:0; align-items:stretch; justify-content:stretch; }
+    .compose{ width:100%; height:100%; border-radius:0; max-height:none; }
+  }
+
+  /* ── LOGIN COMUNICAÇÕES ── */
+  #cc-login{position:fixed;inset:0;z-index:999;background:#F4F6FB;display:flex;align-items:center;justify-content:center;}
+  .cc-login-card{background:#fff;border:1px solid #E3E8F0;border-radius:14px;padding:36px 32px;width:340px;box-shadow:0 16px 48px rgba(22,36,63,.12);}
+  .cc-login-logo{font-family:var(--font-display);font-size:13px;font-weight:700;color:#16243F;letter-spacing:.04em;margin-bottom:3px;}
+  .cc-login-sub{font-size:12px;color:#5A6B8C;margin-bottom:24px;}
+  .cc-login-err{font-size:12px;color:#E15554;min-height:18px;margin-bottom:8px;}
+  .cc-login-lbl{display:block;font-size:10.5px;font-weight:700;color:#5A6B8C;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+  .cc-login-inp{width:100%;padding:11px 13px;border:1px solid #E3E8F0;border-radius:8px;font-size:14px;font-family:inherit;outline:none;margin-bottom:14px;background:#F4F6FB;color:#16243F;}
+  .cc-login-inp:focus{border-color:#3D6FB4;background:#fff;}
+  .cc-login-btn{width:100%;padding:12px;border:none;border-radius:8px;background:#16243F;color:#fff;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;}
+  .cc-login-btn:hover{background:#0D1A30;}
+  .cc-login-btn:disabled{opacity:.5;cursor:not-allowed;}
+
+
+  /* ── RECUPERAÇÃO EMERGENCIAL COMUNICAÇÕES ── */
+  #cc-rec-overlay{position:fixed;inset:0;z-index:1000;background:rgba(10,14,22,.88);display:none;align-items:center;justify-content:center;}
+  #cc-rec-overlay.aberto{display:flex;}
+  .cc-rec-card{background:#fff;border-radius:14px;padding:28px;width:380px;box-shadow:0 20px 48px rgba(0,0,0,.35);}
+  .cc-rec-titulo{font-family:var(--font-display);font-size:14px;font-weight:700;color:#16243F;margin-bottom:4px;}
+  .cc-rec-sub{font-size:12px;color:#5A6B8C;margin-bottom:18px;line-height:1.5;}
+  .cc-rec-step{display:none;}
+  .cc-rec-step.ativo{display:block;}
+  .cc-rec-lbl{display:block;font-size:10.5px;font-weight:700;color:#5A6B8C;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+  .cc-rec-inp{width:100%;padding:11px 13px;border:1px solid #E3E8F0;border-radius:8px;font-size:14px;font-family:inherit;outline:none;margin-bottom:12px;background:#F4F6FB;color:#16243F;}
+  .cc-rec-inp:focus{border-color:#3D6FB4;background:#fff;}
+  .cc-rec-err{font-size:12px;color:#E15554;min-height:16px;margin-bottom:8px;}
+  .cc-rec-ok{font-size:12px;color:#166534;min-height:16px;margin-bottom:8px;}
+  .cc-rec-btn-row{display:flex;gap:8px;margin-top:4px;}
+  .cc-rec-btn{flex:1;padding:10px;border:1px solid #E3E8F0;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;background:#F4F6FB;color:#16243F;}
+  .cc-rec-btn.primary{background:#16243F;color:#fff;border-color:#16243F;}
+  .cc-rec-btn.primary:hover{background:#0D1A30;}
+  .cc-rec-hint{font-size:11px;color:#9BA8C0;margin-top:14px;text-align:center;}
+
+</style>
+</head>
+<body>
+
+
+<!-- MODAL RECUPERAÇÃO EMERGENCIAL COMUNICAÇÕES -->
+<div id="cc-rec-overlay">
+  <div class="cc-rec-card">
+    <div class="cc-rec-titulo">Recuperação Emergencial</div>
+    <div class="cc-rec-sub">Acesso restrito. Informe o Código Mestre para redefinir a senha de um administrador ou gerente.</div>
+    <div class="cc-rec-step ativo" id="cc-rec-s1">
+      <div class="cc-rec-err" id="cc-rec-err1"></div>
+      <label class="cc-rec-lbl">Código Mestre</label>
+      <input class="cc-rec-inp" id="cc-rec-mestre" type="password" placeholder="••••••"/>
+      <label class="cc-rec-lbl">Login do Usuário</label>
+      <input class="cc-rec-inp" id="cc-rec-login" type="text" placeholder="login do admin/gerente"/>
+      <label class="cc-rec-lbl">Nova Senha</label>
+      <input class="cc-rec-inp" id="cc-rec-nova" type="password" placeholder="mínimo 4 caracteres"/>
+      <div class="cc-rec-btn-row">
+        <button class="cc-rec-btn primary" id="cc-rec-btn" onclick="ccRecValidar()">Redefinir Senha</button>
+        <button class="cc-rec-btn" onclick="ccRecFechar()">Cancelar</button>
+      </div>
+    </div>
+    <div class="cc-rec-step" id="cc-rec-s2">
+      <div class="cc-rec-ok" style="font-size:14px;margin-bottom:16px;">✓ Senha redefinida com sucesso!</div>
+      <button class="cc-rec-btn primary" style="width:100%" onclick="ccRecFechar()">Fechar e Fazer Login</button>
+    </div>
+    <div class="cc-rec-hint">Atalho: Ctrl+Shift+R na tela de login</div>
+  </div>
+</div>
+
+<div id="cc-login">
+  <div class="cc-login-card">
+    <div class="cc-login-logo">Supermercado Soares</div>
+    <div class="cc-login-sub">Central de Comunicações — Acesso Restrito</div>
+    <div class="cc-login-err" id="cc-login-err"></div>
+    <label class="cc-login-lbl">Login</label>
+    <input class="cc-login-inp" id="cc-login-user" type="text" placeholder="admin ou gerente" autocomplete="off"/>
+    <label class="cc-login-lbl">Senha</label>
+    <input class="cc-login-inp" id="cc-login-pass" type="password" placeholder="••••"/>
+    <button class="cc-login-btn" id="cc-login-btn" onclick="ccFazerLogin()">Entrar</button>
+    <button onclick="ccRecAbrir()" style="display:block;width:100%;margin-top:10px;background:none;border:none;font-size:11px;color:#9BA8C0;text-decoration:underline;cursor:pointer;font-family:inherit;">Recuperação emergencial</button>
+  </div>
+</div>
+
+<div class="app">
+
+  <header class="topbar">
+    <button class="btn-menu" id="btn-menu" aria-label="Abrir menu" title="Menu">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+    </button>
+
+    <a href="/admin" style="display:flex;align-items:center;gap:5px;text-decoration:none;font-size:12.5px;font-weight:600;color:var(--ink-soft);padding:6px 10px;border:1px solid var(--border);border-radius:8px;margin-right:2px;flex-shrink:0;" title="Voltar ao Admin">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Admin
+    </a>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg class="icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="2"/>
+          <path d="M16.24 7.76a6 6 0 0 1 0 8.49"/>
+          <path d="M7.76 16.24a6 6 0 0 1 0-8.49"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          <path d="M4.93 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>Mensageria</strong>
+        <span>Supermercado Soares</span>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="search-input" placeholder="Pesquisar por remetente, destinatário ou assunto">
+    </div>
+
+    <div class="account-chip">
+      <span class="account-dot"></span>
+      <span id="account-email">atendimento@example.com</span>
+    </div>
+    <a href="/caixa" style="display:flex;align-items:center;gap:5px;text-decoration:none;font-size:12px;font-weight:600;color:var(--ink-soft);padding:6px 12px;border:1px solid var(--border);border-radius:8px;flex-shrink:0;white-space:nowrap;">PDV →</a>
+  </header>
+
+  <div class="body-grid">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-stack">
+        <button class="btn btn-primary" id="btn-compose">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          Nova mensagem
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btn-self-mail">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h5l2 3h4l2-3h5"/></svg>
+          Enviar para minha caixa
+        </button>
+      </div>
+
+      <nav class="folder-nav">
+        <button class="folder-item active" data-folder="inbox">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h5l2 3h4l2-3h5"/></svg>
+          <span>Caixa de Entrada</span>
+          <span class="badge" id="badge-inbox" hidden>0</span>
+        </button>
+        <button class="folder-item" data-folder="sent">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+          <span>Enviados</span>
+          <span class="badge badge-muted" id="badge-sent">0</span>
+        </button>
+      </nav>
+
+      <div class="auto-section">
+        <h3>Notificações de crediário</h3>
+        <div class="chip-group">
+          <button class="chip" data-auto="limite_aprovado"><span class="chip-dot green"></span>Aprovação de limite</button>
+          <button class="chip" data-auto="limite_recusado"><span class="chip-dot coral"></span>Recusa de limite</button>
+          <button class="chip" data-auto="alteracao_limite"><span class="chip-dot blue"></span>Alteração de limite</button>
+          <button class="chip" data-auto="novo_cliente"><span class="chip-dot blue"></span>Novo cadastro</button>
+        </div>
+      </div>
+
+      <div class="auto-section">
+        <h3>Relatórios do sistema</h3>
+        <div class="chip-group">
+          <button class="chip" data-auto="fechamento_caixa"><span class="chip-dot purple"></span>Fechamento de caixa</button>
+          <button class="chip" data-auto="sangria"><span class="chip-dot purple"></span>Sangria</button>
+          <button class="chip" data-auto="suprimento"><span class="chip-dot purple"></span>Suprimento</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="mail-list">
+      <div class="list-header">
+        <h2 id="list-title">Caixa de Entrada</h2>
+        <div class="list-filters" id="list-filters" hidden>
+          <button class="pill active" data-status="">Todos</button>
+          <button class="pill" data-status="pendente">Pendentes</button>
+          <button class="pill" data-status="enviado">Enviados</button>
+          <button class="pill" data-status="entregue">Entregues</button>
+          <button class="pill" data-status="falhou">Falhas</button>
+        </div>
+      </div>
+      <div class="list-items" id="list-items"></div>
+    </section>
+
+    <section class="reader" id="reader"></section>
+
+  </div>
+</div>
+
+<div class="compose-overlay" id="compose-overlay">
+  <div class="compose">
+    <div class="compose-header">
+      <span>Nova mensagem</span>
+      <button class="icon-btn" id="compose-close">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="compose-body">
+      <div class="compose-field">
+        <label>De</label>
+        <input type="text" id="compose-from" readonly>
+      </div>
+      <div class="compose-field">
+        <label>Para</label>
+        <input type="email" id="compose-to" placeholder="email@dominio.com.br">
+        <button class="compose-self-link" id="compose-self">usar meu e-mail</button>
+      </div>
+      <div class="compose-field">
+        <label>Assunto</label>
+        <input type="text" id="compose-subject" placeholder="Assunto">
+      </div>
+      <textarea id="compose-text" placeholder="Escreva sua mensagem..."></textarea>
+      <div class="compose-error" id="compose-error">Informe um endereço de e-mail válido em "Para".</div>
+    </div>
+    <div class="compose-footer">
+      <button class="btn btn-primary" id="compose-send">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+        Enviar
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ============================================================
+   DADOS DE APOIO
+   ============================================================ */
+
+// Clientes de crediário cadastrados no PDV (id, nome, saldo, limite)
+const CLIENTES = [
+  { id: '1024', nome: 'Maria Souza Lima', saldo: 142.50, limite: 600.00 },
+  { id: '2048', nome: 'Carlos Eduardo Santos', saldo: 0.00, limite: 400.00 },
+  { id: '4096', nome: 'Marcos Antônio Vieira', saldo: 380.00, limite: 400.00 },
+  { id: '1122', nome: 'Priscila Almeida Silva', saldo: 45.90, limite: 300.00 },
+  { id: '3081', nome: 'Juliana Martins Oliveira', saldo: 210.00, limite: 500.00 },
+  { id: '5210', nome: 'Pedro Henrique Fernandes', saldo: 0.00, limite: 350.00 },
+  { id: '2387', nome: 'Ana Beatriz Cardoso', saldo: 95.30, limite: 450.00 },
+  { id: '4419', nome: 'Lucas Gabriel Rocha', saldo: 320.00, limite: 320.00 },
+];
+
+const OPERADORES = ['Camila Tavares', 'Bruno Henrique Dias', 'Patrícia Gomes', 'Rafael Nunes'];
+const LOJAS = ['Loja Centro', 'Loja Shopping Norte', 'Loja Bairro Industrial'];
+
+// Caixa de e-mail atual (mailbox do usuário) e remetente automático do sistema
+const MAILBOX = { nome: 'Atendimento • Supermercado Soares', email: 'atendimento@example.com' };
+const SISTEMA = { nome: 'Sistema PDV Soares', email: 'sistema@example.com' };
+
+const EMAIL_DOMAINS = ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com.br'];
+
+const FAIL_REASONS = [
+  'Endereço de e-mail inválido ou inexistente',
+  'Caixa de entrada do destinatário está cheia',
+  'Servidor de destino temporariamente indisponível',
+  'Mensagem recusada pelo provedor do destinatário',
+];
+
+// Metadados visuais por tipo de comunicação (tag exibida na lista)
+const TYPE_META = {
+  limite_aprovado:   { label: 'Crediário', color: 'green' },
+  limite_recusado:   { label: 'Crediário', color: 'coral' },
+  alteracao_limite:  { label: 'Crediário', color: 'blue' },
+  novo_cliente:      { label: 'Cadastro',  color: 'blue' },
+  fechamento_caixa:  { label: 'Sistema',   color: 'purple' },
+  sangria:           { label: 'Sistema',   color: 'purple' },
+  suprimento:        { label: 'Sistema',   color: 'purple' },
+  manual:            { label: 'Mensagem',  color: 'ink' },
+  fornecedor:        { label: 'Fornecedor',color: 'amber' },
+  resposta_cliente:  { label: 'Cliente',   color: 'green' },
+};
+
+const STATUS_META = {
+  pendente: { label: 'Pendente', color: 'amber' },
+  enviado:  { label: 'Enviado',  color: 'blue' },
+  entregue: { label: 'Entregue', color: 'green' },
+  falhou:   { label: 'Falhou',   color: 'coral' },
+};
+
+const AVATAR_COLORS = ['#3D6FB4', '#1F9D7C', '#F2A33D', '#E15554', '#6E5DC6', '#D97B29'];
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+
+function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+function brl(value){
+  return Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function escapeHtml(str){
+  return String(str ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[c]));
+}
+
+function fmtDateTime(iso){
+  const d = new Date(iso);
+  const data = d.toLocaleDateString('pt-BR');
+  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return `${data} às ${hora}`;
+}
+
+function fmtRelative(iso){
+  const diffMs = Date.now() - new Date(iso).getTime();
+  const min = Math.floor(diffMs / 60000);
+  if (min < 1) return 'agora';
+  if (min < 60) return `há ${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `há ${h}h`;
+  const d = Math.floor(h / 24);
+  if (d === 1) return 'ontem';
+  if (d < 7) return `há ${d} dias`;
+  return new Date(iso).toLocaleDateString('pt-BR');
+}
+
+function initials(nome){
+  const partes = String(nome).trim().split(/\s+/);
+  const first = partes[0]?.[0] || '';
+  const last = partes.length > 1 ? partes[partes.length - 1][0] : '';
+  return (first + last).toUpperCase();
+}
+
+function avatarColor(str){
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
+
+// Deriva um e-mail de contato a partir do nome/id do cliente (o cadastro do
+// PDV não armazena e-mail, apenas id/nome/saldo/limite)
+function emailDoCliente(cliente){
+  const partes = cliente.nome
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z\s]/g, '')
+    .trim()
+    .split(/\s+/);
+  const primeiro = partes[0];
+  const ultimo = partes[partes.length - 1];
+  const domain = EMAIL_DOMAINS[Number(cliente.id) % EMAIL_DOMAINS.length];
+  return `${primeiro}.${ultimo}@${domain}`;
+}
+
+function horasAtras(h){
+  return new Date(Date.now() - h * 60 * 60 * 1000).toISOString();
+}
+
+/* ============================================================
+   GERAÇÃO DE COMUNICAÇÕES AUTOMÁTICAS
+   ============================================================ */
+
+function generateAuto(type){
+  switch (type) {
+    case 'limite_aprovado': {
+      const cliente = pick(CLIENTES);
+      const novoLimite = cliente.limite + randInt(2, 8) * 100;
+      return {
+        folder: 'sent',
+        type,
+        from: MAILBOX,
+        to: { nome: cliente.nome, email: emailDoCliente(cliente) },
+        subject: 'Boas notícias! Seu limite de crediário foi aprovado',
+        body: `Olá, ${cliente.nome.split(' ')[0]}!\n\nTemos uma ótima notícia: sua solicitação de limite de crediário foi analisada e APROVADA.\n\nCódigo de cliente: ${cliente.id}\nLimite anterior: ${brl(cliente.limite)}\nNovo limite disponível: ${brl(novoLimite)}\n\nVocê já pode utilizar seu crediário em suas próximas compras. Em caso de dúvidas, responda este e-mail ou fale com nossa equipe de atendimento.\n\nAtenciosamente,\nEquipe de Atendimento\nSupermercado Soares`,
+      };
+    }
+    case 'limite_recusado': {
+      const cliente = pick(CLIENTES);
+      const motivo = pick([
+        'restrição cadastral identificada em consulta de crédito',
+        'renda informada incompatível com o limite solicitado',
+        'documentação cadastral incompleta',
+        'pendência financeira identificada em outra unidade',
+      ]);
+      return {
+        folder: 'sent',
+        type,
+        from: MAILBOX,
+        to: { nome: cliente.nome, email: emailDoCliente(cliente) },
+        subject: 'Atualização sobre sua solicitação de limite de crediário',
+        body: `Olá, ${cliente.nome.split(' ')[0]},\n\nApós análise da sua solicitação de aumento de limite de crediário, informamos que não foi possível aprová-la neste momento.\n\nCódigo de cliente: ${cliente.id}\nLimite atual mantido: ${brl(cliente.limite)}\nMotivo: ${motivo}.\n\nVocê pode falar com nossa equipe para mais informações ou solicitar uma nova análise em até 90 dias.\n\nAtenciosamente,\nEquipe de Atendimento\nSupermercado Soares`,
+      };
+    }
+    case 'alteracao_limite': {
+      const cliente = pick(CLIENTES);
+      const antigo = cliente.limite;
+      const novo = antigo + randInt(2, 15) * 100;
+      return {
+        folder: 'sent',
+        type,
+        from: MAILBOX,
+        to: { nome: cliente.nome, email: emailDoCliente(cliente) },
+        subject: 'Seu limite de crediário foi atualizado',
+        body: `Olá, ${cliente.nome.split(' ')[0]},\n\nInformamos que o seu limite de crediário foi alterado:\n\nCódigo de cliente: ${cliente.id}\nLimite anterior: ${brl(antigo)}\nNovo limite: ${brl(novo)}\n\nEssa alteração já está disponível para uso em sua próxima compra.\n\nAtenciosamente,\nEquipe de Atendimento\nSupermercado Soares`,
+      };
+    }
+    case 'novo_cliente': {
+      const cliente = pick(CLIENTES);
+      const loja = pick(LOJAS);
+      return {
+        folder: 'sent',
+        type,
+        from: MAILBOX,
+        to: { nome: cliente.nome, email: emailDoCliente(cliente) },
+        subject: 'Bem-vindo(a)! Seu cadastro foi concluído com sucesso',
+        body: `Olá, ${cliente.nome.split(' ')[0]}!\n\nSeu cadastro em nossa loja foi realizado com sucesso.\n\nLoja de cadastro: ${loja}\nCódigo de cliente: ${cliente.id}\nLimite inicial de crediário: ${brl(cliente.limite)}\n\nA partir de agora você pode acompanhar promoções exclusivas e condições especiais de crediário.\n\nSeja bem-vindo(a)!\nEquipe Supermercado Soares`,
+      };
+    }
+    case 'fechamento_caixa': {
+      const operador = pick(OPERADORES);
+      const loja = pick(LOJAS);
+      const vendas = randInt(800, 6000) + Math.random();
+      const dinheiro = vendas * (0.3 + Math.random() * 0.3);
+      const diferenca = Math.round((Math.random() - 0.5) * 40 * 100) / 100;
+      return {
+        folder: 'inbox',
+        type,
+        from: SISTEMA,
+        to: MAILBOX,
+        subject: `Relatório de Fechamento de Caixa — ${loja}`,
+        body: `Resumo do fechamento de caixa\n\nLoja: ${loja}\nOperador responsável: ${operador}\nData/hora do fechamento: ${fmtDateTime(new Date().toISOString())}\n\nTotal em vendas no período: ${brl(vendas)}\nTotal em dinheiro apurado no caixa: ${brl(dinheiro)}\nDiferença apurada: ${brl(diferenca)}\n\nRelatório gerado automaticamente pelo sistema ao final do expediente.`,
+      };
+    }
+    case 'sangria': {
+      const operador = pick(OPERADORES);
+      const loja = pick(LOJAS);
+      const valor = randInt(2, 20) * 50;
+      return {
+        folder: 'inbox',
+        type,
+        from: SISTEMA,
+        to: MAILBOX,
+        subject: `Sangria de Caixa Registrada — ${loja}`,
+        body: `Uma sangria de caixa foi registrada.\n\nLoja: ${loja}\nOperador responsável: ${operador}\nData/hora: ${fmtDateTime(new Date().toISOString())}\nValor retirado: ${brl(valor)}\n\nO valor foi direcionado ao cofre da loja conforme procedimento padrão.`,
+      };
+    }
+    case 'suprimento': {
+      const operador = pick(OPERADORES);
+      const loja = pick(LOJAS);
+      const valor = randInt(2, 15) * 50;
+      return {
+        folder: 'inbox',
+        type,
+        from: SISTEMA,
+        to: MAILBOX,
+        subject: `Suprimento de Caixa Registrado — ${loja}`,
+        body: `Um suprimento de caixa foi registrado.\n\nLoja: ${loja}\nOperador responsável: ${operador}\nData/hora: ${fmtDateTime(new Date().toISOString())}\nValor adicionado: ${brl(valor)}\n\nO valor foi disponibilizado no caixa para troco conforme procedimento padrão.`,
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+/* ============================================================
+   SEED INICIAL
+   ============================================================ */
+
+function buildSeed(){
+  const msgs = [];
+
+  // --- Caixa de Entrada ---
+  msgs.push({
+    id: uid(), folder: 'inbox', type: 'fornecedor',
+    from: { nome: 'Distribuidora Atacado Brasil', email: 'comercial@example.com' },
+    to: MAILBOX,
+    subject: 'Confirmação de pedido #4521 — Entrega prevista para amanhã',
+    body: `Olá,\n\nConfirmamos o recebimento do pedido #4521 referente à reposição de mercearia e bebidas.\n\nValor total: ${brl(8420.50)}\nPrazo de entrega: até as 12h de amanhã\nTransportadora: LogExpress\n\nQualquer alteração necessária, entre em contato com nosso setor comercial.\n\nAtenciosamente,\nDistribuidora Atacado Brasil`,
+    read: true, createdAt: horasAtras(60),
+  });
+
+  msgs.push({
+    id: uid(), folder: 'inbox', type: 'resposta_cliente',
+    from: { nome: 'Maria Souza Lima', email: emailDoCliente(CLIENTES[0]) },
+    to: MAILBOX,
+    subject: 'Re: Bem-vindo(a)! Seu cadastro foi concluído com sucesso',
+    body: `Boa tarde!\n\nRecebi o e-mail de confirmação do meu cadastro, muito obrigada. Só fiquei com uma dúvida: o limite de crediário pode ser usado em qualquer uma das lojas ou apenas na loja onde fiz o cadastro?\n\nDesde já agradeço,\nBerenice`,
+    read: false, createdAt: horasAtras(20),
+  });
+
+  {
+    const draft = generateAuto('fechamento_caixa');
+    msgs.push({ id: uid(), folder: 'inbox', type: draft.type, from: draft.from, to: draft.to, subject: draft.subject, body: draft.body, read: true, createdAt: horasAtras(48) });
+  }
+  {
+    const draft = generateAuto('sangria');
+    msgs.push({ id: uid(), folder: 'inbox', type: draft.type, from: draft.from, to: draft.to, subject: draft.subject, body: draft.body, read: false, createdAt: horasAtras(9) });
+  }
+
+  // --- Enviados ---
+  {
+    const cliente = CLIENTES[1]; // Carlos Eduardo Santos
+    const novoLimite = cliente.limite + 300;
+    msgs.push({
+      id: uid(), folder: 'sent', type: 'limite_aprovado',
+      from: MAILBOX, to: { nome: cliente.nome, email: emailDoCliente(cliente) },
+      subject: 'Boas notícias! Seu limite de crediário foi aprovado',
+      body: `Olá, ${cliente.nome.split(' ')[0]}!\n\nTemos uma ótima notícia: sua solicitação de limite de crediário foi analisada e APROVADA.\n\nCódigo de cliente: ${cliente.id}\nLimite anterior: ${brl(cliente.limite)}\nNovo limite disponível: ${brl(novoLimite)}\n\nVocê já pode utilizar seu crediário em suas próximas compras. Em caso de dúvidas, responda este e-mail ou fale com nossa equipe de atendimento.\n\nAtenciosamente,\nEquipe de Atendimento\nSupermercado Soares`,
+      status: 'entregue', createdAt: horasAtras(47), sentAt: horasAtras(46.95), deliveredAt: horasAtras(46.9), failReason: null,
+    });
+  }
+  {
+    const cliente = CLIENTES[5]; // Pedro Henrique Fernandes
+    msgs.push({
+      id: uid(), folder: 'sent', type: 'limite_recusado',
+      from: MAILBOX, to: { nome: cliente.nome, email: emailDoCliente(cliente) },
+      subject: 'Atualização sobre sua solicitação de limite de crediário',
+      body: `Olá, ${cliente.nome.split(' ')[0]},\n\nApós análise da sua solicitação de aumento de limite de crediário, informamos que não foi possível aprová-la neste momento.\n\nCódigo de cliente: ${cliente.id}\nLimite atual mantido: ${brl(cliente.limite)}\nMotivo: renda informada incompatível com o limite solicitado.\n\nVocê pode falar com nossa equipe para mais informações ou solicitar uma nova análise em até 90 dias.\n\nAtenciosamente,\nEquipe de Atendimento\nSupermercado Soares`,
+      status: 'entregue', createdAt: horasAtras(36), sentAt: horasAtras(35.95), deliveredAt: horasAtras(35.9), failReason: null,
+    });
+  }
+  {
+    const cliente = CLIENTES[4]; // Juliana Martins Oliveira
+    msgs.push({
+      id: uid(), folder: 'sent', type: 'novo_cliente',
+      from: MAILBOX, to: { nome: cliente.nome, email: emailDoCliente(cliente) },
+      subject: 'Bem-vindo(a)! Seu cadastro foi concluído com sucesso',
+      body: `Olá, ${cliente.nome.split(' ')[0]}!\n\nSeu cadastro em nossa loja foi realizado com sucesso.\n\nLoja de cadastro: Loja Shopping Norte\nCódigo de cliente: ${cliente.id}\nLimite inicial de crediário: ${brl(cliente.limite)}\n\nA partir de agora você pode acompanhar promoções exclusivas e condições especiais de crediário.\n\nSeja bem-vindo(a)!\nEquipe Supermercado Soares`,
+      status: 'entregue', createdAt: horasAtras(30), sentAt: horasAtras(29.95), deliveredAt: horasAtras(29.9), failReason: null,
+    });
+  }
+  msgs.push({
+    id: uid(), folder: 'sent', type: 'manual',
+    from: MAILBOX, to: { nome: 'Construtora Pinheiro Materiais', email: 'financeiro@example.com' },
+    subject: 'Confirmação de pedido especial — Reforma Loja Centro',
+    body: `Olá,\n\nGostaríamos de confirmar o pedido especial de materiais para a reforma da Loja Centro, conforme orçamento enviado na semana passada.\n\nAguardamos retorno com a previsão de entrega.\n\nAtenciosamente,\nEquipe de Atendimento\nSupermercado Soares`,
+    status: 'falhou', createdAt: horasAtras(15), sentAt: horasAtras(14.95), deliveredAt: horasAtras(14.9), failReason: 'Endereço de e-mail inválido ou inexistente',
+  });
+  {
+    const cliente = CLIENTES[6]; // Ana Beatriz Cardoso
+    const antigo = cliente.limite;
+    const novo = antigo + 200;
+    msgs.push({
+      id: uid(), folder: 'sent', type: 'alteracao_limite',
+      from: MAILBOX, to: { nome: cliente.nome, email: emailDoCliente(cliente) },
+      subject: 'Seu limite de crediário foi atualizado',
+      body: `Olá, ${cliente.nome.split(' ')[0]},\n\nInformamos que o seu limite de crediário foi alterado:\n\nCódigo de cliente: ${cliente.id}\nLimite anterior: ${brl(antigo)}\nNovo limite: ${brl(novo)}\n\nEssa alteração já está disponível para uso em sua próxima compra.\n\nAtenciosamente,\nEquipe de Atendimento\nSupermercado Soares`,
+      status: 'pendente', createdAt: horasAtras(0.02), sentAt: null, deliveredAt: null, failReason: null,
+    });
+  }
+
+  return msgs;
+}
+
+/* ============================================================
+   ARMAZENAMENTO E ESTADO
+   ============================================================ */
+
+const STORAGE_KEY = 'pdv_central_mensagens';
+
+function loadMessages(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* localStorage indisponível: segue com seed em memória */ }
+  const seed = buildSeed();
+  saveMessages(seed);
+  return seed;
+}
+
+function saveMessages(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(messages)); }
+  catch (e) { /* armazenamento indisponível, segue apenas em memória */ }
+}
+
+let messages = loadMessages();
+
+const state = {
+  folder: 'inbox',
+  selectedId: null,
+  search: '',
+  statusFilter: '',
+};
+
+/* ============================================================
+   ENVIO / RECEBIMENTO — CICLO DE TRANSMISSÃO
+   ============================================================ */
+
+function scheduleFinal(id, delay){
+  setTimeout(() => {
+    const m = messages.find(x => x.id === id);
+    if (!m || m.status !== 'enviado') return;
+    if (Math.random() < 0.92) {
+      m.status = 'entregue';
+    } else {
+      m.status = 'falhou';
+      m.failReason = pick(FAIL_REASONS);
+    }
+    m.deliveredAt = new Date().toISOString();
+    saveMessages();
+    renderAll();
+    if (m.status === 'entregue' && m.to.email.toLowerCase() === MAILBOX.email.toLowerCase()) {
+      deliverInboxCopy(m);
+    }
+  }, delay);
+}
+
+function dispatchSent(draft){
+  const msg = {
+    id: uid(), folder: 'sent', type: draft.type,
+    from: draft.from, to: draft.to,
+    subject: draft.subject, body: draft.body,
+    status: 'pendente', createdAt: new Date().toISOString(),
+    sentAt: null, deliveredAt: null, failReason: null,
+  };
+  messages.unshift(msg);
+  saveMessages();
+  renderAll();
+
+  setTimeout(() => {
+    const m = messages.find(x => x.id === msg.id);
+    if (!m || m.status !== 'pendente') return;
+    m.status = 'enviado';
+    m.sentAt = new Date().toISOString();
+    saveMessages();
+    renderAll();
+    scheduleFinal(msg.id, 2600);
+  }, 1100);
+
+  return msg;
+}
+
+function deliverInbox(draft, opts){
+  opts = opts || {};
+  const msg = {
+    id: uid(), folder: 'inbox', type: draft.type,
+    from: draft.from, to: draft.to,
+    subject: draft.subject, body: draft.body,
+    read: false, createdAt: new Date().toISOString(),
+  };
+  messages.unshift(msg);
+  saveMessages();
+  renderAll();
+  if (!opts.silent) showToast('Nova mensagem na Caixa de Entrada', 'inbox');
+  return msg;
+}
+
+function deliverInboxCopy(sentMsg){
+  setTimeout(() => {
+    deliverInbox({ type: sentMsg.type, from: sentMsg.from, to: sentMsg.to, subject: sentMsg.subject, body: sentMsg.body });
+  }, 700);
+}
+
+function handleAuto(type){
+  const draft = generateAuto(type);
+  if (!draft) return;
+  if (draft.folder === 'sent') {
+    dispatchSent(draft);
+    showToast('Mensagem adicionada à caixa de saída', 'sent');
+  } else {
+    deliverInbox(draft);
+  }
+}
+
+function resend(id){
+  const m = messages.find(x => x.id === id);
+  if (!m || m.folder !== 'sent') return;
+  m.status = 'pendente';
+  m.sentAt = null;
+  m.deliveredAt = null;
+  m.failReason = null;
+  saveMessages();
+  renderAll();
+
+  setTimeout(() => {
+    const mm = messages.find(x => x.id === id);
+    if (!mm || mm.status !== 'pendente') return;
+    mm.status = 'enviado';
+    mm.sentAt = new Date().toISOString();
+    saveMessages();
+    renderAll();
+    scheduleFinal(id, 2600);
+  }, 1100);
+}
+
+// Retoma transmissões que ficaram pendentes/enviadas entre recarregamentos
+function resumeTransitions(){
+  let changed = false;
+  messages.forEach(m => {
+    if (m.folder !== 'sent') return;
+    if (m.status === 'pendente') {
+      m.status = 'enviado';
+      m.sentAt = new Date().toISOString();
+      changed = true;
+      scheduleFinal(m.id, 2600);
+    } else if (m.status === 'enviado' && !m.deliveredAt) {
+      scheduleFinal(m.id, 1400);
+    }
+  });
+  if (changed) saveMessages();
+}
+
+/* ============================================================
+   RENDERIZAÇÃO
+   ============================================================ */
+
+function getFilteredMessages(){
+  let list = messages.filter(m => m.folder === state.folder);
+
+  if (state.folder === 'sent' && state.statusFilter) {
+    list = list.filter(m => m.status === state.statusFilter);
+  }
+
+  if (state.search) {
+    const q = state.search.toLowerCase();
+    list = list.filter(m => {
+      const counterpart = m.folder === 'inbox' ? m.from : m.to;
+      return counterpart.nome.toLowerCase().includes(q)
+        || counterpart.email.toLowerCase().includes(q)
+        || m.subject.toLowerCase().includes(q);
+    });
+  }
+
+  return list.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+}
+
+function renderCounts(){
+  const inboxUnread = messages.filter(m => m.folder === 'inbox' && !m.read).length;
+  const sentTotal = messages.filter(m => m.folder === 'sent').length;
+
+  const badgeInbox = document.getElementById('badge-inbox');
+  badgeInbox.textContent = inboxUnread;
+  badgeInbox.hidden = inboxUnread === 0;
+
+  document.getElementById('badge-sent').textContent = sentTotal;
+}
+
+function renderListItem(m){
+  const isInbox = m.folder === 'inbox';
+  const counterpart = isInbox ? m.from : m.to;
+  const unread = isInbox && !m.read;
+  const tag = TYPE_META[m.type] || TYPE_META.manual;
+  const preview = (m.body.split('\n').find(l => l.trim().length > 0) || '').trim();
+  const statusBadge = !isInbox
+    ? `<span class="status status-${STATUS_META[m.status].color}">${STATUS_META[m.status].label}</span>`
+    : '';
+
+  return `
+    <div class="list-item ${unread ? 'unread' : ''} ${m.id === state.selectedId ? 'active' : ''}" data-id="${m.id}">
+      <div class="avatar" style="background:${avatarColor(counterpart.email)}">${escapeHtml(initials(counterpart.nome))}</div>
+      <div class="list-item-main">
+        <div class="list-item-top">
+          <span class="list-item-name">${escapeHtml(counterpart.nome)}</span>
+          <span class="list-item-time">${fmtRelative(m.createdAt)}</span>
+        </div>
+        <div class="list-item-subject">${escapeHtml(m.subject)}</div>
+        <div class="list-item-preview">${escapeHtml(preview)}</div>
+        <div class="list-item-meta">
+          <span class="tag tag-${tag.color}">${tag.label}</span>
+          ${statusBadge}
+        </div>
+      </div>
+      ${unread ? '<span class="unread-dot"></span>' : ''}
+    </div>`;
+}
+
+function renderList(){
+  const container = document.getElementById('list-items');
+  const items = getFilteredMessages();
+
+  document.getElementById('list-title').textContent = state.folder === 'inbox' ? 'Caixa de Entrada' : 'Enviados';
+  document.getElementById('list-filters').hidden = state.folder !== 'sent';
+
+  if (items.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h5l2 3h4l2-3h5"/></svg>
+        <strong>Nenhuma mensagem encontrada</strong>
+        <p>${state.search ? 'Tente ajustar sua pesquisa.' : (state.folder === 'inbox' ? 'Sua caixa de entrada está vazia por aqui.' : 'Use o botão "Nova mensagem" para enviar a primeira comunicação.')}</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = items.map(renderListItem).join('');
+}
+
+function renderTimeline(m){
+  const failed = m.status === 'falhou';
+  const step1Done = true;
+  const step2Done = ['enviado', 'entregue', 'falhou'].includes(m.status);
+  const step3Done = ['entregue', 'falhou'].includes(m.status);
+
+  const line1Class = step2Done ? 'done' : 'active';
+  const line2Class = failed ? 'failed' : (step3Done ? 'done' : (step2Done ? 'active' : ''));
+
+  const step2Class = step2Done ? 'done' : (m.status === 'pendente' ? 'active' : '');
+  const step3Class = failed ? 'failed' : (step3Done ? 'done' : '');
+
+  const checkIcon = '<svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+  const xIcon = '<svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>';
+  const clockIcon = '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>';
+  const sendIcon = '<svg class="icon" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>';
+
+  return `
+    <div class="timeline">
+      <div class="timeline-step done">
+        <div class="timeline-dot">${checkIcon}</div>
+        <div class="timeline-step-label">Criado</div>
+        <div class="timeline-step-time">${fmtDateTime(m.createdAt)}</div>
+      </div>
+      <div class="timeline-line ${line1Class}"></div>
+      <div class="timeline-step ${step2Class}">
+        <div class="timeline-dot">${step2Done ? checkIcon : (m.status === 'pendente' ? clockIcon : sendIcon)}</div>
+        <div class="timeline-step-label">Enviado</div>
+        <div class="timeline-step-time">${m.sentAt ? fmtDateTime(m.sentAt) : (m.status === 'pendente' ? 'na fila…' : '—')}</div>
+      </div>
+      <div class="timeline-line ${line2Class}"></div>
+      <div class="timeline-step ${step3Class}">
+        <div class="timeline-dot">${failed ? xIcon : (step3Done ? checkIcon : sendIcon)}</div>
+        <div class="timeline-step-label">${failed ? 'Falhou' : 'Entregue'}</div>
+        <div class="timeline-step-time">${m.deliveredAt ? fmtDateTime(m.deliveredAt) : (step2Done ? 'em trânsito…' : '—')}</div>
+      </div>
+    </div>`;
+}
+
+function renderReader(){
+  const reader = document.getElementById('reader');
+  const m = messages.find(x => x.id === state.selectedId);
+
+  if (!m) {
+    reader.classList.remove('open');
+    reader.innerHTML = `
+      <div class="empty-state" style="height:100%;">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+        <strong>Selecione uma mensagem</strong>
+        <p>Escolha um item na lista para visualizar o conteúdo completo aqui.</p>
+      </div>`;
+    return;
+  }
+
+  const isInbox = m.folder === 'inbox';
+  const headFrom = isInbox ? m.from : m.from;
+  const headTo = isInbox ? m.to : m.to;
+
+  const failBanner = (!isInbox && m.status === 'falhou')
+    ? `<div class="fail-banner">
+         <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+         <div><strong>O envio falhou</strong>${escapeHtml(m.failReason || 'Não foi possível concluir o envio.')}</div>
+       </div>`
+    : '';
+
+  const actions = `
+    <div class="reader-actions">
+      ${isInbox ? `<button class="btn btn-outline" id="btn-reply"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>Responder</button>` : ''}
+      ${(!isInbox && m.status === 'falhou') ? `<button class="btn btn-outline" id="btn-resend"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>Tentar enviar novamente</button>` : ''}
+    </div>`;
+
+  reader.classList.add('open');
+  reader.innerHTML = `
+    <div class="reader-inner">
+      <button class="reader-close" id="reader-close">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        Voltar
+      </button>
+      <div class="reader-header">
+        <h2>${escapeHtml(m.subject)}</h2>
+        <div class="reader-meta">
+          <div class="avatar lg" style="background:${avatarColor(headFrom.email)}">${escapeHtml(initials(headFrom.nome))}</div>
+          <div class="reader-meta-text">
+            <div><strong>${escapeHtml(headFrom.nome)}</strong> <span class="addr muted">&lt;${escapeHtml(headFrom.email)}&gt;</span></div>
+            <div class="muted">Para: ${escapeHtml(headTo.nome)} <span class="addr">&lt;${escapeHtml(headTo.email)}&gt;</span></div>
+            <div class="muted">${fmtDateTime(m.createdAt)}</div>
+          </div>
+        </div>
+      </div>
+      ${!isInbox ? renderTimeline(m) : ''}
+      ${failBanner}
+      <div class="reader-body">${escapeHtml(m.body)}</div>
+      ${actions}
+    </div>`;
+
+  const replyBtn = document.getElementById('btn-reply');
+  if (replyBtn) replyBtn.addEventListener('click', () => openReply(m));
+
+  const resendBtn = document.getElementById('btn-resend');
+  if (resendBtn) resendBtn.addEventListener('click', () => { resend(m.id); showToast('Reenviando mensagem…', 'sent'); });
+
+  const closeBtn = document.getElementById('reader-close');
+  if (closeBtn) closeBtn.addEventListener('click', () => { state.selectedId = null; renderReader(); renderList(); });
+}
+
+function renderAll(){
+  renderCounts();
+  renderList();
+  renderReader();
+}
+
+let toastTimer = null;
+function showToast(message, kind){
+  const toast = document.getElementById('toast');
+  const icon = kind === 'inbox'
+    ? '<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h5l2 3h4l2-3h5"/></svg>'
+    : '<svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+  toast.innerHTML = icon + '<span>' + escapeHtml(message) + '</span>';
+  toast.hidden = false;
+  requestAnimationFrame(() => toast.classList.add('show'));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => { toast.hidden = true; }, 250);
+  }, 3200);
+}
+
+/* ============================================================
+   INTERAÇÕES
+   ============================================================ */
+
+function selectMessage(id){
+  const m = messages.find(x => x.id === id);
+  if (!m) return;
+  if (m.folder === 'inbox' && !m.read) {
+    m.read = true;
+    saveMessages();
+    renderCounts();
+  }
+  state.selectedId = id;
+  renderList();
+  renderReader();
+}
+
+function selectFolder(folder){
+  state.folder = folder;
+  state.selectedId = null;
+  state.statusFilter = '';
+  document.querySelectorAll('.folder-item').forEach(el => el.classList.toggle('active', el.dataset.folder === folder));
+  document.querySelectorAll('#list-filters .pill').forEach(el => el.classList.toggle('active', el.dataset.status === ''));
+  renderList();
+  renderReader();
+  closeSidebarMobile();
+}
+
+document.querySelectorAll('.folder-item').forEach(el => {
+  el.addEventListener('click', () => selectFolder(el.dataset.folder));
+});
+
+document.querySelectorAll('#list-filters .pill').forEach(el => {
+  el.addEventListener('click', () => {
+    state.statusFilter = el.dataset.status;
+    document.querySelectorAll('#list-filters .pill').forEach(p => p.classList.toggle('active', p === el));
+    renderList();
+  });
+});
+
+document.getElementById('search-input').addEventListener('input', (e) => {
+  state.search = e.target.value.trim();
+  renderList();
+});
+
+document.getElementById('list-items').addEventListener('click', (e) => {
+  const item = e.target.closest('.list-item');
+  if (!item) return;
+  selectMessage(item.dataset.id);
+});
+
+document.querySelectorAll('.chip[data-auto]').forEach(el => {
+  el.addEventListener('click', () => handleAuto(el.dataset.auto));
+});
+
+function openReply(m){
+  openCompose();
+  document.getElementById('compose-to').value = m.from.email;
+  document.getElementById('compose-subject').value = m.subject.toLowerCase().startsWith('re:') ? m.subject : `Re: ${m.subject}`;
+  const quoted = m.body.split('\n').map(l => '> ' + l).join('\n');
+  document.getElementById('compose-text').value = `\n\nEm ${fmtDateTime(m.createdAt)}, ${m.from.nome} <${m.from.email}> escreveu:\n${quoted}`;
+}
+
+/* ---------- Compositor (Nova mensagem) ---------- */
+
+function openCompose(){
+  document.getElementById('compose-from').value = `${MAILBOX.nome} <${MAILBOX.email}>`;
+  document.getElementById('compose-error').classList.remove('show');
+  document.getElementById('compose-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('compose-to').focus(), 50);
+}
+
+function closeCompose(){
+  document.getElementById('compose-overlay').classList.remove('open');
+  document.getElementById('compose-to').value = '';
+  document.getElementById('compose-subject').value = '';
+  document.getElementById('compose-text').value = '';
+  document.getElementById('compose-error').classList.remove('show');
+}
+
+function submitCompose(){
+  const to = document.getElementById('compose-to').value.trim();
+  const subject = document.getElementById('compose-subject').value.trim() || '(sem assunto)';
+  const body = document.getElementById('compose-text').value;
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+    document.getElementById('compose-error').classList.add('show');
+    return;
+  }
+
+  const draft = {
+    type: 'manual',
+    from: MAILBOX,
+    to: { nome: to.split('@')[0].replace(/[._]/g, ' '), email: to },
+    subject, body,
+  };
+  dispatchSent(draft);
+  closeCompose();
+  showToast('Mensagem enviada', 'sent');
+}
+
+document.getElementById('btn-compose').addEventListener('click', openCompose);
+document.getElementById('compose-close').addEventListener('click', closeCompose);
+document.getElementById('compose-overlay').addEventListener('click', (e) => {
+  if (e.target.id === 'compose-overlay') closeCompose();
+});
+document.getElementById('compose-send').addEventListener('click', submitCompose);
+document.getElementById('compose-self').addEventListener('click', () => {
+  document.getElementById('compose-to').value = MAILBOX.email;
+  document.getElementById('compose-error').classList.remove('show');
+  document.getElementById('compose-subject').focus();
+});
+
+// Atalho: abre o compositor já com o destinatário preenchido com a própria caixa,
+// permitindo enviar uma mensagem para si mesmo (ela aparecerá em Enviados e,
+// quando entregue, também em Caixa de Entrada).
+document.getElementById('btn-self-mail').addEventListener('click', () => {
+  openCompose();
+  document.getElementById('compose-to').value = MAILBOX.email;
+  document.getElementById('compose-subject').focus();
+});
+
+/* ---------- Navegação mobile ---------- */
+
+function closeSidebarMobile(){
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+document.getElementById('btn-menu').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+/* ============================================================
+   INICIALIZAÇÃO
+   ============================================================ */
+
+
+/* ── LOGIN COMUNICAÇÕES ── */
+(function(){
+  const u = (() => { try { return JSON.parse(localStorage.getItem('pdv_usuario')); } catch { return null; } })();
+  const t = localStorage.getItem('pdv_token');
+  if (u && t && (u.cargo === 'admin' || u.cargo === 'gerente')) {
+    document.getElementById('cc-login').style.display = 'none';
+  }
+})();
+
+async function ccFazerLogin(){
+  const login = document.getElementById('cc-login-user').value.trim();
+  const senha = document.getElementById('cc-login-pass').value;
+  const errEl = document.getElementById('cc-login-err');
+  const btn   = document.getElementById('cc-login-btn');
+  errEl.textContent = '';
+  btn.disabled = true; btn.textContent = 'Entrando...';
+  try {
+    const r = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ login, senha })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro || 'Erro ao entrar');
+    if (d.usuario.cargo === 'operador') throw new Error('Acesso negado: apenas admin/gerente');
+    localStorage.setItem('pdv_token', d.token);
+    localStorage.setItem('pdv_usuario', JSON.stringify(d.usuario));
+    document.getElementById('cc-login').style.display = 'none';
+  } catch(e) {
+    errEl.textContent = e.message;
+    btn.disabled = false; btn.textContent = 'Entrar';
+  }
+}
+document.addEventListener('keydown', e => {
+  const loginDiv = document.getElementById('cc-login');
+  if (loginDiv.style.display === 'none') return;
+  if (e.key === 'Enter') {
+    const u = document.getElementById('cc-login-user');
+    const p = document.getElementById('cc-login-pass');
+    if (document.activeElement === u) { p.focus(); return; }
+    ccFazerLogin();
+  }
+});
+
+
+/* ── RECUPERAÇÃO EMERGENCIAL COMUNICAÇÕES ── */
+function ccRecAbrir(){
+  document.getElementById('cc-rec-s1').className='cc-rec-step ativo';
+  document.getElementById('cc-rec-s2').className='cc-rec-step';
+  document.getElementById('cc-rec-err1').textContent='';
+  document.getElementById('cc-rec-mestre').value='';
+  document.getElementById('cc-rec-login').value='';
+  document.getElementById('cc-rec-nova').value='';
+  document.getElementById('cc-rec-overlay').classList.add('aberto');
+  setTimeout(()=>document.getElementById('cc-rec-mestre').focus(),80);
+}
+function ccRecFechar(){
+  document.getElementById('cc-rec-overlay').classList.remove('aberto');
+}
+async function ccRecValidar(){
+  const mestre=document.getElementById('cc-rec-mestre').value;
+  const login=document.getElementById('cc-rec-login').value.trim();
+  const nova=document.getElementById('cc-rec-nova').value;
+  const errEl=document.getElementById('cc-rec-err1');
+  const btn=document.getElementById('cc-rec-btn');
+  errEl.textContent='';
+  if(!mestre||!login||!nova){errEl.textContent='Todos os campos são obrigatórios.';return;}
+  btn.disabled=true;btn.textContent='Validando...';
+  try{
+    const r=await fetch('/api/recuperacao/comunicacoes/validar-mestre',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({codigo_mestre:mestre,login,nova_senha:nova})
+    });
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.erro);
+    document.getElementById('cc-rec-s1').className='cc-rec-step';
+    document.getElementById('cc-rec-s2').className='cc-rec-step ativo';
+    // limpa sessão para forçar novo login
+    localStorage.removeItem('pdv_token');
+    localStorage.removeItem('pdv_usuario');
+  }catch(e){errEl.textContent=e.message;btn.disabled=false;btn.textContent='Redefinir Senha';}
+}
+// atalho Ctrl+Shift+R abre recuperação quando tela de login visível
+document.addEventListener('keydown',ev=>{
+  if(ev.ctrlKey&&ev.shiftKey&&ev.key==='R'){
+    const loginDiv=document.getElementById('cc-login');
+    if(loginDiv&&loginDiv.style.display!=='none'){ev.preventDefault();ccRecAbrir();}
+  }
+  if(ev.key==='Escape'&&document.getElementById('cc-rec-overlay').classList.contains('aberto')){ccRecFechar();}
+});
+
+/* ============================================================
+   INTEGRAÇÃO: NOTIFICAÇÕES DO MÓDULO CREDIÁRIO
+   Lê a chave compartilhada gravada por /crediario e injeta cada
+   notificação nova como mensagem na Caixa de Entrada.
+   ============================================================ */
+const CREDIARIO_NOTIF_KEY = 'pdv_crediario_notif';
+const CREDIARIO_IMPORTADAS_KEY = 'pdv_crediario_notif_importadas';
+
+function importarNotificacoesCrediario(silencioso){
+  let notifs = [];
+  try { notifs = JSON.parse(localStorage.getItem(CREDIARIO_NOTIF_KEY) || '[]'); } catch(e) { return; }
+  if (!notifs.length) return;
+
+  let importadas = [];
+  try { importadas = JSON.parse(localStorage.getItem(CREDIARIO_IMPORTADAS_KEY) || '[]'); } catch(e) { /* segue com [] */ }
+  const jaImportadas = new Set(importadas);
+
+  const novas = notifs.filter(n => !jaImportadas.has(n.id));
+  if (!novas.length) return;
+
+  const TIPO_MAP = {
+    novo_cliente: 'novo_cliente',
+    edicao_cliente: 'novo_cliente',
+    pagamento: 'alteracao_limite',
+    quitacao: 'alteracao_limite',
+    bloqueio: 'alteracao_limite',
+    bloqueio_automatico: 'alteracao_limite',
+    limite_aprovar: 'alteracao_limite',
+    limite_rejeitar: 'alteracao_limite',
+    solicitacao_limite: 'alteracao_limite',
+  };
+
+  novas.forEach(n => {
+    messages.unshift({
+      id: 'cred-' + n.id,
+      folder: 'inbox',
+      type: TIPO_MAP[n.tipo] || 'alteracao_limite',
+      from: n.from || 'Sistema de Crediário',
+      to: n.to || 'Gerência',
+      subject: n.subject,
+      body: n.body,
+      read: false,
+      createdAt: n.createdAt || new Date().toISOString(),
+    });
+    jaImportadas.add(n.id);
+  });
+
+  saveMessages();
+  try { localStorage.setItem(CREDIARIO_IMPORTADAS_KEY, JSON.stringify(Array.from(jaImportadas))); } catch(e) {}
+
+  if (!silencioso) {
+    renderAll();
+    showToast(novas.length === 1 ? 'Nova notificação do Crediário' : novas.length + ' novas notificações do Crediário', 'inbox');
+  }
+}
+
+// verifica notificações novas periodicamente (outra aba pode ter gravado no localStorage)
+setInterval(() => importarNotificacoesCrediario(false), 4000);
+// também reage imediatamente se outra aba/janela gravar a chave (evento 'storage' só dispara em outras abas)
+window.addEventListener('storage', ev => {
+  if (ev.key === CREDIARIO_NOTIF_KEY) importarNotificacoesCrediario(false);
+});
+
+resumeTransitions();
+importarNotificacoesCrediario(true);
+renderAll();
+
+
+
+
+</script>
+</body>
+</html>

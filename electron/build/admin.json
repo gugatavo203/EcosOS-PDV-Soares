@@ -1,0 +1,11 @@
+{
+  "appId": "com.supermercadosoares.admin",
+  "productName": "Painel Administrativo",
+  "extraMetadata": { "name": "pdv-soares-admin", "main": "electron/apps/admin.js" },
+  "directories": { "output": "dist/admin" },
+  "files": ["electron/**/*", "backend/**/*", "frontend/**/*", "assets/**/*", "package.json", "!backend/database/database.sqlite", "!backend/database/backups/**"],
+  "win": { "target": "nsis", "icon": "assets/icon-admin.ico" },
+  "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Painel Administrativo" },
+  "linux": { "target": "AppImage", "icon": "assets/icon-admin.png", "category": "Office" },
+  "mac": { "target": "dmg", "icon": "assets/icon-admin.png" }
+}

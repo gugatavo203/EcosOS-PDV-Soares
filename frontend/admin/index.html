@@ -1,0 +1,2832 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin — Supermercado Soares</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#1e222b;--bg2:#15181f;--bg3:#282c37;--bg4:#323846;--bord:rgba(255,255,255,0.08);--bord2:rgba(255,255,255,0.14);--text:#f3f4f6;--text2:#9ca3af;--text3:#6b7280;--acc:#3b82f6;--acc2:#2563eb;--acc-bg:rgba(59,130,246,0.15);--grn:#10b981;--grn-bg:rgba(16,185,129,0.15);--red:#ef4444;--red-bg:rgba(239,68,68,0.15);--yel:#f59e0b;--yel-bg:rgba(245,158,11,0.15);--mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:13px;min-height:100vh;}
+#tela-login{position:fixed;inset:0;background:var(--bg2);z-index:200;display:flex;align-items:center;justify-content:center;}
+.lcard{background:var(--bg3);border:1px solid var(--bord2);border-radius:12px;padding:28px;width:320px;box-shadow:0 20px 25px -5px rgba(0,0,0,.4);}
+.ltit{font-size:13px;font-weight:600;color:var(--acc);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.lsub{font-size:11px;color:var(--text3);margin-bottom:20px;}
+.lerr{font-size:11px;color:var(--red);min-height:16px;margin-bottom:8px;}
+.llbl{display:block;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.linp{width:100%;padding:10px 12px;background:var(--bg2);border:1px solid var(--bord2);border-radius:5px;font-family:var(--mono);font-size:14px;color:var(--text);outline:none;margin-bottom:14px;}
+.linp:focus{border-color:var(--acc);}
+.lbtn{width:100%;padding:11px;border:none;border-radius:5px;background:var(--acc);color:#fff;font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;}
+.lbtn:hover{background:var(--acc2);}
+.lbtn:disabled{opacity:.5;cursor:not-allowed;}
+.llink{display:block;text-align:center;margin-top:12px;font-size:11px;color:var(--text3);text-decoration:none;}
+#app{display:none;flex-direction:column;min-height:100vh;}
+#topo{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:36px;background:var(--bg2);border-bottom:1px solid var(--bord2);}
+.topo-n{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--acc);text-transform:uppercase;}
+.topo-i{display:flex;gap:12px;align-items:center;font-size:11px;color:var(--text3);}
+#main{display:grid;grid-template-columns:180px 1fr;height:calc(100vh - 36px);overflow:hidden;}
+#sidebar{background:var(--bg2);border-right:1px solid var(--bord2);padding:12px 8px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;font-size:12px;color:var(--text2);border-radius:8px;transition:background .12s,color .12s;}
+.nav .ico{width:17px;height:17px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}
+.nav .ico svg{width:17px;height:17px;display:block;}
+.nav:hover{background:var(--bg3);color:var(--text);}
+.nav.ativo{background:var(--acc-bg);color:var(--acc);}
+.nav-sep{border-top:1px solid var(--bord);margin:8px 4px;}
+#content{overflow-y:auto;padding:14px;}
+#content::-webkit-scrollbar{width:4px;}
+#content::-webkit-scrollbar-thumb{background:var(--bg4);}
+.sec{display:none;}
+.sec.ativa{display:block;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;}
+.card{background:var(--bg3);border:1px solid var(--bord2);border-radius:10px;padding:14px;box-shadow:0 4px 6px -1px rgba(0,0,0,.2);}
+.card-n{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--acc);margin-bottom:3px;}
+.card-l{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;}
+.tbl-wrap{background:var(--bg3);border:1px solid var(--bord2);border-radius:10px;overflow:hidden;box-shadow:0 4px 6px -1px rgba(0,0,0,.2);}
+.tbl-hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--bord2);background:transparent;}
+.tbl-tit{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;}
+table{width:100%;border-collapse:collapse;}
+th{padding:8px 14px;text-align:left;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--bord2);background:transparent;}
+td{padding:8px 14px;font-size:12px;border-bottom:1px solid var(--bord);font-family:var(--mono);}
+tr:hover td{background:rgba(255,255,255,.03);}
+tr:last-child td{border-bottom:none;}
+.badge{font-size:10px;padding:2px 8px;border-radius:20px;font-family:var(--mono);}
+.badge.ok{background:var(--grn-bg);color:var(--grn);}
+.badge.err{background:var(--red-bg);color:var(--red);}
+.badge.yel{background:var(--yel-bg);color:var(--yel);}
+.badge.bl{background:rgba(100,100,200,0.15);color:#8888dd;}
+.badge.manual{background:var(--acc-bg);color:var(--acc);}
+.badge.automatico{background:rgba(100,130,220,0.15);color:#7d95dd;}
+.badge.seguranca{background:var(--yel-bg);color:var(--yel);}
+.card.red{border-top-color:var(--red);} .card.grn{border-top-color:var(--grn);} .card.yel{border-top-color:var(--yel);}
+.card.red .card-n{color:var(--red);} .card.grn .card-n{color:var(--grn);} .card.yel .card-n{color:var(--yel);}
+.btn.g{background:var(--grn-bg);color:var(--grn);border-color:var(--grn);}
+input,select,textarea{background:var(--bg3);border:1px solid var(--bord2);color:var(--text);font-family:var(--mono);font-size:12px;padding:7px 10px;outline:none;width:100%;margin-bottom:10px;border-radius:4px;}
+input:focus,select:focus{border-color:var(--acc);}
+label{display:block;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
+.btn{border:1px solid var(--bord2);background:var(--bg3);color:var(--text2);font-family:var(--sans);font-size:12px;padding:6px 12px;cursor:pointer;border-radius:4px;}
+.btn:hover{background:var(--bg4);color:var(--text);}
+.btn.p{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600;}
+.btn.p:hover{background:var(--acc2);}
+.btn.d{background:var(--red-bg);color:var(--red);border-color:var(--red);}
+.btn.sm{padding:3px 8px;font-size:11px;}
+.toolbar{display:flex;gap:8px;margin-bottom:10px;align-items:center;}
+.toolbar input{margin-bottom:0;width:220px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center;padding:1rem;}
+.overlay.aberto{display:flex;}
+.modal{background:var(--bg3);border:1px solid var(--bord2);border-radius:10px;width:100%;max-width:460px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 25px -5px rgba(0,0,0,.4);}
+.mhd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg3);border-bottom:1px solid var(--bord2);}
+.mtit{font-size:12px;font-weight:600;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;}
+.mbody{padding:14px;overflow-y:auto;flex:1;}
+.mfoot{padding:10px 14px;background:var(--bg3);border-top:1px solid var(--bord2);display:flex;gap:8px;justify-content:flex-end;}
+.err{font-size:11px;color:var(--red);min-height:16px;margin-top:-6px;margin-bottom:8px;}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--acc);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:4px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+  .rec-overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px;}
+  .rec-overlay.aberto{display:flex;}
+  .rec-modal{background:var(--bg2);border:1px solid var(--bord2);border-radius:10px;width:100%;max-width:420px;padding:24px;}
+  .rec-titulo{font-size:14px;font-weight:700;color:var(--acc);margin-bottom:4px;}
+  .rec-sub{font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.5;}
+  .rec-step{display:none;}
+  .rec-step.ativo{display:block;}
+  .rec-err{font-size:12px;color:var(--red);min-height:16px;margin-bottom:8px;}
+  .rec-ok{font-size:12px;color:var(--grn);min-height:16px;margin-bottom:8px;line-height:1.5;}
+  .rec-inp{width:100%;padding:9px 11px;background:var(--bg3);border:1px solid var(--bord2);color:var(--text);font-family:var(--mono);font-size:13px;outline:none;margin-bottom:10px;border-radius:4px;}
+  .rec-inp:focus{border-color:var(--acc);}
+  .rec-btn-row{display:flex;gap:8px;margin-top:8px;}
+  .rec-btn{flex:1;padding:9px;border:1px solid var(--bord2);border-radius:5px;font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;background:var(--bg3);color:var(--text);}
+  .rec-btn.p{background:var(--acc);color:#fff;border-color:var(--acc);}
+  .rec-btn.p:hover{background:var(--acc2);}
+  .rec-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .sol-card{background:var(--bg3);border:1px solid var(--bord2);border-radius:6px;padding:12px;margin-bottom:8px;}
+  .sol-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .sol-nome{font-size:13px;font-weight:600;}
+  .sol-badge{font-size:10px;padding:2px 8px;border-radius:4px;font-family:var(--mono);}
+  .sol-badge.pendente{background:rgba(176,144,64,.2);color:var(--yel);}
+  .sol-badge.aprovada{background:var(--grn-bg);color:var(--grn);}
+  .sol-badge.rejeitada{background:var(--red-bg);color:var(--red);}
+  .sol-meta{font-size:11px;color:var(--text3);line-height:1.7;}
+  .sol-actions{display:flex;gap:6px;margin-top:8px;}
+  .sol-btn{padding:5px 12px;border:1px solid var(--bord2);border-radius:4px;font-size:11px;cursor:pointer;font-family:var(--sans);}
+  .sol-btn.ap{background:var(--grn-bg);color:var(--grn);border-color:var(--grn);}
+  .sol-btn.rej{background:var(--red-bg);color:var(--red);border-color:var(--red);}
+  .sol-nova-senha{display:none;margin-top:8px;padding:8px;background:var(--bg2);border-radius:4px;font-size:11px;}
+  .sol-senha-gerada{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--acc);letter-spacing:.1em;}
+  .alt-mestre-wrap{background:var(--bg3);border:1px solid var(--bord2);border-radius:6px;padding:14px;margin-bottom:16px;}
+
+
+  /* ── ESTOQUE ── */
+  .est-tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap;}
+  .est-tab{padding:7px 14px;border:1px solid var(--bord2);background:var(--bg3);color:var(--text2);font-size:12px;cursor:pointer;border-radius:4px;font-family:var(--sans);}
+  .est-tab.ativo{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600;}
+  .est-panel{display:none;}
+  .est-panel.ativo{display:block;}
+  .est-form{background:var(--bg2);border:1px solid var(--bord2);border-radius:6px;padding:14px;margin-bottom:14px;}
+  .est-form-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;}
+  .est-row{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px;flex-wrap:wrap;}
+  .est-row input,.est-row select{margin-bottom:0;}
+  .est-row .est-cod{width:160px;}
+  .est-row .est-qtd{width:100px;}
+  .est-row .est-nome{flex:1;min-width:180px;}
+  .est-row .est-mot{flex:1;min-width:180px;}
+  .est-items-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}
+  .est-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border:1px solid var(--bord2);border-radius:4px;font-size:12px;}
+  .est-item-nome{flex:1;font-family:var(--sans);}
+  .est-item-qtd{font-family:var(--mono);color:var(--acc);}
+  .est-item-del{cursor:pointer;color:var(--text3);}
+  .est-item-del:hover{color:var(--red);}
+  .est-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px;}
+  .est-stat{background:var(--bg2);border:1px solid var(--bord2);padding:12px;border-radius:5px;}
+  .est-stat-n{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--acc);}
+  .est-stat-l{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;}
+  .est-hist-filters{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:flex-end;}
+  .est-hist-filters input,.est-hist-filters select{margin-bottom:0;width:auto;}
+  .est-tipo-badge{font-size:10px;padding:2px 7px;border-radius:3px;font-family:var(--mono);}
+  .est-tipo-entrada,.est-tipo-saida_estorno,.est-tipo-entrada_estorno{background:var(--grn-bg);color:var(--grn);}
+  .est-tipo-saida_manual,.est-tipo-saida_venda,.est-tipo-saida_inventario{background:var(--red-bg);color:var(--red);}
+  .est-tipo-ajuste{background:rgba(59,130,246,.13);color:#60a5fa;}
+  .est-alerta-wrap{display:flex;flex-direction:column;gap:6px;}
+  .est-alerta{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--bg3);border:1px solid var(--bord2);border-radius:4px;font-size:12px;}
+  .est-alerta.critico{border-color:var(--red);background:var(--red-bg);}
+  .est-alerta.baixo{border-color:var(--yel);background:rgba(176,144,64,.08);}
+  .est-paginacao{display:flex;gap:6px;align-items:center;margin-top:10px;font-size:12px;color:var(--text3);}
+  .est-inv-prod{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border:1px solid var(--bord2);border-radius:4px;margin-bottom:6px;}
+  .est-inv-nome{flex:1;font-size:12px;}
+  .est-inv-atual{font-family:var(--mono);font-size:12px;color:var(--text3);min-width:80px;text-align:right;}
+  .est-inv-inp{width:90px;margin-bottom:0;text-align:center;}
+  .est-inv-diff{font-family:var(--mono);font-size:12px;min-width:70px;text-align:right;}
+  .est-ok{font-size:11px;color:var(--grn);min-height:16px;padding:4px 0;}
+  .est-err{font-size:11px;color:var(--red);min-height:16px;padding:4px 0;}
+
+
+/* ── sub-abas backup/crediário/vales (mesmo padrão visual de .est-tabs) ── */
+.bkp-tabs,.cred-tabs,.val-tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap;}
+.bkp-tab,.cred-tab,.val-tab{padding:7px 14px;background:var(--bg3);border:1px solid var(--bord2);border-radius:6px;color:var(--text2);font-size:12px;font-family:var(--sans);cursor:pointer;}
+.bkp-tab.ativo,.cred-tab.ativo,.val-tab.ativo{background:var(--acc-bg);color:var(--acc);border-color:var(--acc);}
+.bkp-panel,.cred-panel,.val-panel{display:none;}
+.bkp-panel.ativo,.cred-panel.ativo,.val-panel.ativo{display:block;}
+
+/* ── utilitários compartilhados (toast/mensagens) ── */
+.err-msg{font-size:11px;color:var(--red);min-height:16px;margin-top:-6px;margin-bottom:8px;}
+.ok-msg{font-size:11px;color:var(--grn);min-height:16px;margin-top:-6px;margin-bottom:8px;}
+#toast{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:6px;}
+.toast-item{background:var(--bg3);border:1px solid var(--bord2);border-radius:6px;padding:10px 14px;font-size:12px;max-width:320px;animation:slideIn .2s ease;border-left:3px solid var(--acc);}
+@keyframes slideIn{from{transform:translateX(120%)}to{transform:translateX(0)}}
+
+/* ── exclusivas do backup ── */
+.toggle-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.toggle{position:relative;width:40px;height:22px;background:var(--bg4);border-radius:11px;cursor:pointer;border:1px solid var(--bord2);flex-shrink:0;}
+.toggle.on{background:var(--grn);border-color:var(--grn);}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .15s;}
+.toggle.on::after{transform:translateX(18px);}
+.aviso-perigo{background:var(--red-bg);border:1px solid var(--red);border-radius:6px;padding:10px 12px;font-size:12px;color:var(--text);margin-bottom:12px;line-height:1.5;}
+.inclui-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px;}
+.inclui-item{background:var(--bg3);border:1px solid var(--bord2);border-radius:6px;padding:10px;font-size:12px;display:flex;align-items:center;gap:8px;}
+.inclui-item .ok{color:var(--grn);font-weight:700;}
+.upload-area{border:2px dashed var(--bord2);border-radius:8px;padding:24px;text-align:center;color:var(--text3);font-size:12px;cursor:pointer;transition:border-color .15s;}
+.upload-area:hover,.upload-area.arrastando{border-color:var(--acc);color:var(--acc);}
+.upload-area input{display:none;}
+
+/* ── exclusivas do crediário ── */
+.nav-badge{margin-left:auto;background:var(--red-bg);color:var(--red);font-size:10px;padding:1px 5px;border-radius:3px;font-family:var(--mono);}
+.tx-row{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bord);}
+.tx-row:last-child{border-bottom:none;}
+.tx-tipo{font-size:10px;padding:2px 6px;border-radius:3px;font-family:var(--mono);text-transform:uppercase;}
+.tx-tipo.compra{background:var(--red-bg);color:var(--red);}
+.tx-tipo.pagamento{background:var(--grn-bg);color:var(--grn);}
+.tx-tipo.estorno{background:var(--yel-bg);color:var(--yel);}
+.tx-tipo.emissao{background:var(--grn-bg);color:var(--grn);}
+.tx-tipo.uso{background:var(--red-bg);color:var(--red);}
+.tx-tipo.cancelamento{background:var(--red-bg);color:var(--red);}
+.tx-desc{font-size:12px;color:var(--text2);margin-top:2px;}
+.tx-data{font-size:10px;color:var(--text3);}
+.tx-valor{font-family:var(--mono);font-size:13px;font-weight:600;}
+.tx-valor.compra{color:var(--red);}
+.tx-valor.pagamento{color:var(--grn);}
+.tx-valor.estorno{color:var(--yel);}
+.detalhe-card{background:var(--bg3);border:1px solid var(--bord2);border-radius:6px;padding:14px;margin-bottom:14px;}
+.detalhe-nome{font-size:15px;font-weight:600;margin-bottom:4px;}
+.detalhe-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.detalhe-campo{background:var(--bg2);border:1px solid var(--bord);border-radius:4px;padding:8px 10px;}
+.detalhe-campo label{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);margin-bottom:2px;display:block;}
+.detalhe-campo span{font-family:var(--mono);font-size:13px;}
+.limite-bar-wrap{height:6px;background:var(--bg4);border-radius:3px;margin-top:6px;}
+.limite-bar{height:6px;border-radius:3px;background:var(--grn);transition:width .3s;}
+.limite-bar.warn{background:var(--yel);}
+.limite-bar.crit{background:var(--red);}
+.sol-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.inad-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--bord);}
+.inad-row:last-child{border-bottom:none;}
+.inad-nome{flex:1;font-size:12px;}
+.inad-dias{font-family:var(--mono);font-size:11px;color:var(--yel);}
+.inad-saldo{font-family:var(--mono);font-size:12px;color:var(--red);}
+</style>
+</head>
+<body>
+
+
+<!-- MODAL ESQUECI SENHA ADMIN -->
+<div class="rec-overlay" id="rec-admin-overlay">
+  <div class="rec-modal">
+    <div class="rec-titulo">Recuperar Acesso</div>
+    <div class="rec-sub">Informe seu login de administrador ou gerente para gerar um código temporário.</div>
+    <!-- Step 1: informar login -->
+    <div class="rec-step ativo" id="rec-step-1">
+      <div class="rec-err" id="rec-err-1"></div>
+      <label style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px;">Login</label>
+      <input class="rec-inp" id="rec-login-inp" type="text" placeholder="seu login"/>
+      <div class="rec-btn-row">
+        <button class="rec-btn p" id="rec-gerar-btn" onclick="recAdminGerar()">Gerar Código</button>
+        <button class="rec-btn" onclick="recAdminFechar()">Cancelar</button>
+      </div>
+    </div>
+    <!-- Step 2: validar código + nova senha -->
+    <div class="rec-step" id="rec-step-2">
+      <div class="rec-ok" id="rec-ok-2"></div>
+      <div class="rec-err" id="rec-err-2"></div>
+      <label style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px;">Código Temporário</label>
+      <input class="rec-inp" id="rec-codigo-inp" type="text" placeholder="000000" maxlength="6"/>
+      <label style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px;">Nova Senha</label>
+      <input class="rec-inp" id="rec-senha-inp" type="password" placeholder="mínimo 4 caracteres"/>
+      <div class="rec-btn-row">
+        <button class="rec-btn p" id="rec-validar-btn" onclick="recAdminValidar()">Redefinir Senha</button>
+        <button class="rec-btn" onclick="recAdminFechar()">Cancelar</button>
+      </div>
+    </div>
+    <!-- Step 3: sucesso -->
+    <div class="rec-step" id="rec-step-3">
+      <div style="font-size:13px;color:var(--grn);margin-bottom:12px;">✓ Senha redefinida com sucesso!</div>
+      <button class="rec-btn p" style="width:100%" onclick="recAdminFechar()">Fazer Login</button>
+    </div>
+  </div>
+</div>
+
+<div id="tela-login">
+  <div class="lcard">
+    <div class="ltit">Supermercado Soares</div>
+    <div class="lsub">Painel Administrativo</div>
+    <div class="lerr" id="lerr"></div>
+    <label class="llbl">Login</label>
+    <input class="linp" id="l-login" type="text" placeholder="admin ou gerente" autocomplete="off"/>
+    <label class="llbl">Senha</label>
+    <input class="linp" id="l-senha" type="password" placeholder="••••"/>
+    <button class="lbtn" id="lbtn" onclick="fazerLogin()">Entrar</button>
+    <button onclick="recAdminAbrir()" style="display:block;width:100%;margin-top:8px;background:none;border:none;font-size:11px;color:var(--text3);text-decoration:underline;cursor:pointer;font-family:var(--mono);">Esqueci minha senha</button>
+    <a class="llink" href="/caixa">→ Voltar ao PDV</a>
+  </div>
+</div>
+
+<div id="app">
+  <div id="topo">
+    <div class="topo-n">Supermercado Soares · Admin</div>
+    <div class="topo-i">
+      <span id="topo-u">—</span>
+      <span id="topo-h">--:--:--</span>
+      <button class="btn sm" onclick="sair()">Sair</button>
+    </div>
+  </div>
+  <div id="main">
+    <div id="sidebar">
+      <div class="nav ativo" id="nav-dashboard" onclick="irPara('dashboard')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></span> Dashboard</div>
+      <div class="nav" id="nav-produtos" onclick="irPara('produtos')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.5L12 3 3 7.5l9 4.5 9-4.5z"/><path d="M3 7.5v9l9 4.5 9-4.5v-9"/><path d="M12 12v9"/></svg></span> Produtos</div>
+      <div class="nav" id="nav-vendas" onclick="irPara('vendas')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.3 9.3c0-1.3 1.2-2.1 2.7-2.1s2.7.9 2.7 2.1c0 2.7-5.4 1.6-5.4 4.3 0 1.3 1.2 2.1 2.7 2.1s2.7-.9 2.7-2.1"/></svg></span> Vendas</div>
+      <div class="nav" id="nav-crediario" onclick="irPara('crediario')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M5.5 16.5c0-1.5 1.1-2.6 2.5-2.6s2.5 1.1 2.5 2.6"/><path d="M14 9.5h5M14 13.5h3"/></svg></span> Crediário</div>
+      <div class="nav" id="nav-vales" onclick="irPara('vales')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M12 6.5v2M12 15.5v2M12 11v2"/></svg></span> Vales</div>
+      <div class="nav" id="nav-usuarios" onclick="irPara('usuarios')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-3.7 3.4-6.2 7.5-6.2s7.5 2.5 7.5 6.2"/></svg></span> Usuários</div>
+      <div class="nav" id="nav-estoque" onclick="irPara('estoque')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6.5 9 6.5v9a1 1 0 0 1-1 1h-5v-6.5H9V20H4a1 1 0 0 1-1-1v-9z"/></svg></span> Estoque</div>
+      <div class="nav" id="nav-aprovacoes" onclick="irPara('aprovacoes')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4"/><path d="M5.5 4.5h13l-3.2 4 3.2 4h-13"/></svg></span> Aprovações</div>
+      <div class="nav" id="nav-backup" onclick="irPara('backup')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span> Backup</div>
+      <div class="nav" id="nav-sobre" onclick="irPara('sobre')" style="margin-top:auto;"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11.2v5.3"/><circle cx="12" cy="7.6" r="0.9" fill="currentColor" stroke="none"/></svg></span> Sobre</div>
+    </div>
+    <div id="content">
+
+      <!-- DASHBOARD -->
+      <div class="sec ativa" id="sec-dashboard">
+        <div class="cards">
+          <div class="card"><div class="card-n" id="c-v">—</div><div class="card-l">Vendas Hoje</div></div>
+          <div class="card"><div class="card-n" id="c-f">—</div><div class="card-l">Faturamento</div></div>
+          <div class="card"><div class="card-n" id="c-t">—</div><div class="card-l">Ticket Médio</div></div>
+          <div class="card"><div class="card-n" id="c-c">—</div><div class="card-l">Canceladas</div></div>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Últimas Vendas</span><button class="btn sm" onclick="carregarDashboard()">↻</button></div>
+          <table><thead><tr><th>#</th><th>Operador</th><th>Caixa</th><th>Total</th><th>Pagamento</th><th>Status</th><th>Data</th></tr></thead>
+          <tbody id="tb-ultimas"></tbody></table>
+        </div>
+      </div>
+
+      <!-- PRODUTOS -->
+      <div class="sec" id="sec-produtos">
+        <div class="toolbar">
+          <input id="busca-prod" type="text" placeholder="buscar produto..." oninput="buscarProds()" style="width:240px;margin-bottom:0"/>
+          <button class="btn p" onclick="abrirModalProd()">+ Novo Produto</button>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Produtos</span><span id="prod-count" style="font-size:10px;color:var(--text3)"></span></div>
+          <table><thead><tr><th>Código</th><th>Nome</th><th>Preço</th><th>Estoque</th><th>Categoria</th><th>PLU</th><th>Peso</th><th></th></tr></thead>
+          <tbody id="tb-prods"></tbody></table>
+        </div>
+      </div>
+
+      <!-- VENDAS -->
+      <div class="sec" id="sec-vendas">
+        <div class="toolbar">
+          <input id="filtro-data" type="date" style="width:160px;margin-bottom:0"/>
+          <button class="btn" onclick="carregarVendas()">Filtrar</button>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Histórico de Vendas</span></div>
+          <table><thead><tr><th>#</th><th>Operador</th><th>Caixa</th><th>Subtotal</th><th>Desconto</th><th>Total</th><th>Pagamento</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead>
+          <tbody id="tb-vendas"></tbody></table>
+        </div>
+      </div>
+      <div class="sec" id="sec-crediario">
+      <div class="cred-tabs">
+        <button class="cred-tab ativo" onclick="credTab('dashboard')">◈ Dashboard</button>
+        <button class="cred-tab" onclick="credTab('clientes')">◎ Clientes</button>
+        <button class="cred-tab" onclick="credTab('novo-cliente')">＋ Novo Cliente</button>
+        <button class="cred-tab" onclick="credTab('pagamentos')">✓ Registrar Pagamento</button>
+        <button class="cred-tab" onclick="credTab('extrato')">≡ Extrato</button>
+        <button class="cred-tab" onclick="credTab('inadimplencia')">⚠ Inadimplência</button>
+        <button class="cred-tab" onclick="credTab('solicitacoes')">↑ Sol. de Limite <span class="nav-badge" id="badge-sol" style="display:none">0</span></button>
+        <button class="cred-tab" onclick="credTab('bloqueados')">⊘ Bloqueados</button>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div class="cred-panel ativo" id="cred-panel-dashboard">
+        <div class="cards" id="cred-dash-cards"></div>
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Maiores Saldos Devedores</span></div>
+          <table><thead><tr><th>Cliente</th><th>Código</th><th>Saldo</th><th>Limite</th><th>Status</th></tr></thead>
+          <tbody id="dash-top"></tbody></table>
+        </div>
+      </div>
+
+      <!-- CLIENTES -->
+      <div class="cred-panel" id="cred-panel-clientes">
+        <div class="toolbar">
+          <input id="busca-cli" placeholder="Buscar cliente..." oninput="debounce(carregarClientes,300)()"/>
+          <select id="filtro-status" onchange="carregarClientes()">
+            <option value="">Todos</option>
+            <option value="inadimplente">Inadimplentes</option>
+            <option value="bloqueado">Bloqueados</option>
+            <option value="ok">Em dia</option>
+          </select>
+          <button class="btn p" onclick="credTab('novo-cliente')">＋ Novo</button>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit" id="cli-count">Clientes</span></div>
+          <table><thead><tr><th>Código</th><th>Nome</th><th>CPF</th><th>Telefone</th><th>Saldo</th><th>Limite</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody id="tb-clientes"></tbody></table>
+        </div>
+      </div>
+
+      <!-- NOVO / EDITAR CLIENTE -->
+      <div class="cred-panel" id="cred-panel-novo-cliente">
+        <div class="tbl-wrap" style="max-width:580px;">
+          <div class="tbl-hd"><span class="tbl-tit" id="form-cli-tit">Novo Cliente</span></div>
+          <div style="padding:14px;">
+            <input type="hidden" id="fc-id"/>
+            <div class="fgrid">
+              <div><label>Código *</label><input id="fc-cod" placeholder="Ex: 1001"/></div>
+              <div><label>CPF</label><input id="fc-cpf" placeholder="000.000.000-00"/></div>
+            </div>
+            <label>Nome Completo *</label><input id="fc-nome" placeholder="Nome do cliente"/>
+            <div class="fgrid">
+              <div><label>Telefone</label><input id="fc-tel" placeholder="(00) 00000-0000"/></div>
+              <div><label>E-mail</label><input id="fc-email" type="email" placeholder="cliente@email.com"/></div>
+            </div>
+            <label>Endereço</label><input id="fc-end" placeholder="Rua, número, bairro"/>
+            <label>Limite de Crédito (R$) *</label>
+            <input id="fc-lim" type="number" min="0" step="10" placeholder="0.00"/>
+            <div class="err-msg" id="fc-err"></div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn p" onclick="salvarCliente()">Salvar</button>
+              <button class="btn" onclick="credTab('clientes')">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGAMENTOS -->
+      <div class="cred-panel" id="cred-panel-pagamentos">
+        <div class="tbl-wrap" style="max-width:480px;">
+          <div class="tbl-hd"><span class="tbl-tit">Registrar Pagamento</span></div>
+          <div style="padding:14px;">
+            <label>Buscar Cliente</label>
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <input id="pag-busca" placeholder="Código ou nome..." oninput="debounce(buscarClientePag,300)()"/>
+            </div>
+            <div id="pag-resultado-lista"></div>
+            <div id="pag-cliente-sel" style="display:none;">
+              <div class="detalhe-card" id="pag-detalhe-card"></div>
+              <label>Valor do Pagamento (R$)</label>
+              <input id="pag-valor" type="number" min="0.01" step="0.01" placeholder="0.00"/>
+              <label>Referência / Observação</label>
+              <input id="pag-ref" placeholder="Ex: Boleto, Pix, Dinheiro..."/>
+              <div class="err-msg" id="pag-err"></div>
+              <div class="ok-msg" id="pag-ok"></div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn p" onclick="confirmarPagamento()">✓ Confirmar Pagamento</button>
+                <button class="btn g" onclick="quitarTotal()">Quitar Tudo</button>
+                <button class="btn" onclick="limparPag()">Cancelar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXTRATO -->
+      <div class="cred-panel" id="cred-panel-extrato">
+        <div class="tbl-wrap" style="max-width:680px;">
+          <div class="tbl-hd">
+            <span class="tbl-tit">Extrato do Cliente</span>
+          </div>
+          <div style="padding:14px;">
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <input id="ext-busca" placeholder="Código ou nome..." oninput="debounce(buscarClienteExt,300)()"/>
+            </div>
+            <div id="ext-resultado-lista"></div>
+            <div id="ext-conteudo" style="display:none;">
+              <div class="detalhe-card" id="ext-detalhe"></div>
+              <div class="tbl-hd" style="margin-top:10px;"><span class="tbl-tit">Movimentações</span>
+                <button class="btn sm" onclick="carregarExtrato()">↺ Atualizar</button>
+              </div>
+              <div id="ext-lista"></div>
+              <div id="ext-mais" style="text-align:center;padding:10px;display:none;">
+                <button class="btn sm" onclick="extCarregarMais()">Carregar mais</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INADIMPLÊNCIA -->
+      <div class="cred-panel" id="cred-panel-inadimplencia">
+        <div class="cards" id="inad-cards"></div>
+        <div class="tbl-wrap">
+          <div class="tbl-hd">
+            <span class="tbl-tit">Clientes com Saldo em Aberto</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn sm d" onclick="verificarBloqueios()">⚙ Verificar Bloqueios Automáticos</button>
+            </div>
+          </div>
+          <div id="inad-lista" style="padding:0 10px;"></div>
+        </div>
+      </div>
+
+      <!-- SOLICITAÇÕES DE LIMITE -->
+      <div class="cred-panel" id="cred-panel-solicitacoes">
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Solicitações de Aumento de Limite</span>
+            <button class="btn sm" onclick="carregarSolicitacoes()">↺</button>
+          </div>
+          <div id="cred-sol-lista" style="padding:10px;"></div>
+        </div>
+      </div>
+
+      <!-- BLOQUEADOS -->
+      <div class="cred-panel" id="cred-panel-bloqueados">
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Contas Bloqueadas</span>
+            <button class="btn sm" onclick="carregarBloqueados()">↺</button>
+          </div>
+          <table><thead><tr><th>Código</th><th>Nome</th><th>Saldo</th><th>Motivo</th><th>Ações</th></tr></thead>
+          <tbody id="tb-bloqueados"></tbody></table>
+        </div>
+      </div>
+      </div>
+
+      <!-- VALES -->
+      <div class="sec" id="sec-vales">
+      <div class="val-tabs">
+        <button class="val-tab ativo" onclick="valTab('dashboard')">◈ Visão Geral</button>
+        <button class="val-tab" onclick="valTab('tipos')">☰ Tipos de Vale</button>
+        <button class="val-tab" onclick="valTab('emitir')">＋ Emitir Vale-Crédito</button>
+        <button class="val-tab" onclick="valTab('consultar')">⌕ Consultar Vale-Crédito</button>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div class="val-panel ativo" id="val-panel-dashboard">
+        <div class="cards" id="val-dash-cards"></div>
+        <div class="tbl-wrap" style="margin-top:14px;">
+          <div class="tbl-hd"><span class="tbl-tit">Vale-Créditos Emitidos Recentemente</span></div>
+          <table><thead><tr><th>Código</th><th>Valor</th><th>Gasto</th><th>Saldo</th><th>Status</th><th>Cliente</th><th>Emitido em</th></tr></thead>
+          <tbody id="val-dash-recentes"></tbody></table>
+        </div>
+      </div>
+
+      <!-- TIPOS DE VALE -->
+      <div class="val-panel" id="val-panel-tipos">
+        <div class="toolbar">
+          <input id="tv-novo-nome" placeholder="Ex: VR, VA, Sodexo, Alelo..." style="max-width:280px;" onkeydown="if(event.key==='Enter')salvarTipoVale()"/>
+          <button class="btn p" onclick="salvarTipoVale()">＋ Adicionar Tipo</button>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Tipos de Vale-Benefício Aceitos no Caixa</span></div>
+          <table><thead><tr><th>Nome</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody id="tb-tipos-vale"></tbody></table>
+        </div>
+      </div>
+
+      <!-- EMITIR VALE-CRÉDITO -->
+      <div class="val-panel" id="val-panel-emitir">
+        <div class="tbl-wrap" style="max-width:580px;">
+          <div class="tbl-hd"><span class="tbl-tit">Emitir Novo Vale-Crédito</span></div>
+          <div style="padding:14px;" id="ve-form-wrap">
+            <label>Valor (R$) *</label>
+            <input id="ve-valor" type="number" min="0.01" step="0.01" placeholder="0.00"/>
+            <label>Motivo</label>
+            <input id="ve-motivo" placeholder="Ex: Troca de produto, devolução, cortesia..."/>
+            <div class="fgrid">
+              <div><label>Nome do Cliente</label><input id="ve-cliente-nome" placeholder="Opcional"/></div>
+              <div><label>CPF do Cliente</label><input id="ve-cliente-doc" placeholder="Opcional"/></div>
+            </div>
+            <label>Validade</label>
+            <input id="ve-validade" type="date"/>
+            <label>Observações</label>
+            <input id="ve-obs" placeholder="Opcional"/>
+            <div class="err-msg" id="ve-err"></div>
+            <button class="btn p" onclick="emitirVale()">Emitir Vale</button>
+          </div>
+          <div style="padding:14px;display:none;" id="ve-resultado">
+            <div style="text-align:center;padding:20px;background:var(--grn-bg);border:1px solid var(--grn);border-radius:8px;">
+              <div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Vale emitido com sucesso</div>
+              <div style="font-family:var(--mono);font-size:28px;font-weight:700;color:var(--grn);letter-spacing:.05em;" id="ve-codigo-gerado"></div>
+              <div style="font-size:13px;color:var(--text2);margin-top:6px;" id="ve-valor-gerado"></div>
+            </div>
+            <button class="btn p" style="margin-top:12px;" onclick="resetFormEmitirVale()">Emitir Outro Vale</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONSULTAR VALE-CRÉDITO -->
+      <div class="val-panel" id="val-panel-consultar">
+        <div class="toolbar">
+          <input id="vc-busca" placeholder="Buscar por código ou cliente..." oninput="debounce(carregarValesCredito,300)()"/>
+          <select id="vc-filtro-status" onchange="carregarValesCredito()">
+            <option value="">Todos os status</option>
+            <option value="ativo">Ativos</option>
+            <option value="usado">Usados</option>
+            <option value="cancelado">Cancelados</option>
+          </select>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit" id="vc-count">Vale-Créditos</span></div>
+          <table><thead><tr><th>Código</th><th>Valor</th><th>Gasto</th><th>Saldo</th><th>Status</th><th>Cliente Vinculado</th><th>Emitido em</th><th>Ações</th></tr></thead>
+          <tbody id="tb-vales-credito"></tbody></table>
+        </div>
+      </div>
+      </div>
+
+      <!-- USUÁRIOS -->
+      <div class="sec" id="sec-usuarios">
+        <div class="toolbar"><button class="btn p" onclick="abrirModalUser()">+ Novo Usuário</button></div>
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Usuários do Sistema</span></div>
+          <table><thead><tr><th>ID</th><th>Nome</th><th>Login</th><th>Cargo</th><th>Status</th><th></th></tr></thead>
+          <tbody id="tb-users"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ESTOQUE -->
+      <div class="sec" id="sec-estoque">
+        <div class="est-tabs">
+          <button class="est-tab ativo" onclick="estTab('resumo')">📊 Resumo</button>
+          <button class="est-tab" onclick="estTab('entrada')">📥 Entrada</button>
+          <button class="est-tab" onclick="estTab('saida')">📤 Saída Manual</button>
+          <button class="est-tab" onclick="estTab('ajuste')">⚖ Ajuste</button>
+          <button class="est-tab" onclick="estTab('inventario')">📋 Inventário</button>
+          <button class="est-tab" onclick="estTab('historico')">🕑 Histórico</button>
+        </div>
+
+        <div class="est-panel ativo" id="est-panel-resumo">
+          <div class="est-stat-grid" id="est-stat-grid"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="tbl-wrap">
+              <div class="tbl-hd"><span class="tbl-tit">⚠ Estoque Baixo / Crítico</span><button class="btn sm" onclick="carregarResumoEstoque()">↻</button></div>
+              <div id="est-alertas-baixo" class="est-alerta-wrap" style="padding:8px;"></div>
+            </div>
+            <div class="tbl-wrap">
+              <div class="tbl-hd"><span class="tbl-tit">🚫 Estoque Zerado</span></div>
+              <div id="est-alertas-zerado" class="est-alerta-wrap" style="padding:8px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="est-panel" id="est-panel-entrada">
+          <div class="est-form">
+            <div class="est-form-title">Adicionar Item à Entrada</div>
+            <div class="est-row">
+              <input class="est-cod" id="ent-cod" type="text" placeholder="Código / PLU" onchange="estBuscarProd('ent')"/>
+              <input class="est-nome" id="ent-nome" type="text" placeholder="Nome do produto" readonly/>
+              <input class="est-qtd" id="ent-qtd" type="number" min="0.001" step="0.001" placeholder="Qtd"/>
+              <button class="btn" onclick="estAddItem('entrada')">+ Adicionar</button>
+            </div>
+            <div id="ent-items" class="est-items-list"></div>
+            <div class="est-row">
+              <input class="est-mot" id="ent-motivo" type="text" placeholder="Motivo (ex: Compra NF 1234)" value="Entrada de mercadoria"/>
+              <input style="flex:1" id="ent-fornecedor" type="text" placeholder="Fornecedor (opcional)"/>
+            </div>
+            <input style="width:100%;" id="ent-obs" type="text" placeholder="Observação (opcional)"/>
+            <div class="est-ok" id="ent-ok"></div>
+            <div class="est-err" id="ent-err"></div>
+            <button class="btn p" onclick="estConfirmar('entrada')">Registrar Entrada</button>
+          </div>
+        </div>
+
+        <div class="est-panel" id="est-panel-saida">
+          <div class="est-form">
+            <div class="est-form-title">Saída Manual de Estoque</div>
+            <div class="est-row">
+              <input class="est-cod" id="sai-cod" type="text" placeholder="Código / PLU" onchange="estBuscarProd('sai')"/>
+              <input class="est-nome" id="sai-nome" type="text" placeholder="Nome do produto" readonly/>
+              <input class="est-qtd" id="sai-qtd" type="number" min="0.001" step="0.001" placeholder="Qtd"/>
+              <button class="btn" onclick="estAddItem('saida')">+ Adicionar</button>
+            </div>
+            <div id="sai-items" class="est-items-list"></div>
+            <input style="width:100%;margin-bottom:8px;" id="sai-motivo" type="text" placeholder="Motivo (ex: Quebra, Consumo interno, Doação)" value="Saída manual"/>
+            <input style="width:100%;" id="sai-obs" type="text" placeholder="Observação (opcional)"/>
+            <div class="est-ok" id="sai-ok"></div>
+            <div class="est-err" id="sai-err"></div>
+            <button class="btn d" onclick="estConfirmar('saida')">Registrar Saída</button>
+          </div>
+        </div>
+
+        <div class="est-panel" id="est-panel-ajuste">
+          <div class="est-form">
+            <div class="est-form-title">Ajuste de Estoque — informe a quantidade REAL atual</div>
+            <div class="est-row">
+              <input class="est-cod" id="aju-cod" type="text" placeholder="Código / PLU" onchange="estBuscarProd('aju')"/>
+              <input class="est-nome" id="aju-nome" type="text" placeholder="Nome do produto" readonly/>
+              <input class="est-qtd" id="aju-qtd-atual" type="text" placeholder="Qtd sistema" readonly style="width:100px;color:var(--text3);"/>
+              <input class="est-qtd" id="aju-qtd-nova" type="number" min="0" step="0.001" placeholder="Qtd real"/>
+              <button class="btn" onclick="estAddItem('ajuste')">+ Adicionar</button>
+            </div>
+            <div id="aju-items" class="est-items-list"></div>
+            <input style="width:100%;margin-bottom:8px;" id="aju-motivo" type="text" placeholder="Motivo (ex: Contagem, Correção)" value="Ajuste de estoque"/>
+            <input style="width:100%;" id="aju-obs" type="text" placeholder="Observação (opcional)"/>
+            <div class="est-ok" id="aju-ok"></div>
+            <div class="est-err" id="aju-err"></div>
+            <button class="btn" style="background:var(--acc-bg);color:var(--acc);border-color:var(--acc);" onclick="estConfirmar('ajuste')">Registrar Ajuste</button>
+          </div>
+        </div>
+
+        <div class="est-panel" id="est-panel-inventario">
+          <div class="est-form">
+            <div class="est-form-title">Inventário Físico — contagem completa</div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:10px;">Liste abaixo as quantidades contadas fisicamente. Produtos não listados não serão alterados.</div>
+            <div style="margin-bottom:10px;display:flex;gap:8px;">
+              <input id="inv-busca" type="text" placeholder="Filtrar produto..." oninput="invFiltrar()" style="margin-bottom:0;flex:1;"/>
+              <button class="btn" onclick="invCarregarTodos()">Carregar Todos Produtos</button>
+            </div>
+            <div id="inv-lista" style="max-height:380px;overflow-y:auto;margin-bottom:10px;"></div>
+            <input style="width:100%;margin-bottom:8px;" id="inv-obs" type="text" placeholder="Observação do inventário" value="Inventário físico"/>
+            <div class="est-ok" id="inv-ok"></div>
+            <div class="est-err" id="inv-err"></div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn p" onclick="invConfirmar()">Registrar Inventário</button>
+              <span id="inv-count" style="font-size:11px;color:var(--text3);align-self:center;"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="est-panel" id="est-panel-historico">
+          <div class="est-hist-filters">
+            <input id="hist-cod" type="text" placeholder="Código produto" style="width:140px;"/>
+            <select id="hist-tipo" style="width:160px;">
+              <option value="">Todos os tipos</option>
+              <option value="entrada">Entrada</option>
+              <option value="saida_manual">Saída manual</option>
+              <option value="saida_venda">Saída por venda</option>
+              <option value="entrada_estorno">Estorno de venda</option>
+              <option value="ajuste">Ajuste</option>
+            </select>
+            <input id="hist-di" type="date" style="width:140px;"/>
+            <input id="hist-df" type="date" style="width:140px;"/>
+            <button class="btn p" onclick="carregarHistorico()">Filtrar</button>
+            <button class="btn" onclick="exportarEstoque()">⬇ Exportar CSV</button>
+          </div>
+          <div class="tbl-wrap">
+            <div class="tbl-hd"><span class="tbl-tit">Histórico de Movimentações</span><span id="hist-total" style="font-size:10px;color:var(--text3);"></span></div>
+            <table><thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Motivo</th><th>Qtd Ant.</th><th>Movim.</th><th>Qtd Nova</th><th>Dif.</th><th>Operador</th></tr></thead>
+            <tbody id="tb-historico"></tbody></table>
+          </div>
+          <div class="est-paginacao" id="hist-pag"></div>
+        </div>
+      </div>
+
+      <!-- APROVAÇÕES -->
+      <div class="sec" id="sec-aprovacoes">
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <button class="btn" id="fbtn-pendente" onclick="filtroSol('pendente')">⏳ Pendentes</button>
+          <button class="btn" id="fbtn-aprovada" onclick="filtroSol('aprovada')">✓ Aprovadas</button>
+          <button class="btn" id="fbtn-rejeitada" onclick="filtroSol('rejeitada')">✕ Rejeitadas</button>
+          <button class="btn" id="fbtn-todas" onclick="filtroSol('')">Todas</button>
+        </div>
+        <div id="sol-lista" style="margin-bottom:20px;"></div>
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Auditoria de Acessos</span><button class="btn sm" onclick="carregarAuditoria()">↻</button></div>
+          <table><thead><tr><th>Ação</th><th>Usuário</th><th>Responsável</th><th>Módulo</th><th>Detalhes</th><th>Data</th></tr></thead>
+          <tbody id="tb-auditoria"></tbody></table>
+        </div>
+        <div style="margin-top:20px;">
+          <div class="tbl-hd" style="padding:8px 0;margin-bottom:8px;"><span class="tbl-tit">Alterar Código Mestre</span></div>
+          <div class="alt-mestre-wrap">
+            <label>Código Mestre Atual</label><input id="mestre-atual" type="password" placeholder="••••••"/>
+            <label>Novo Código Mestre (mín. 6 caracteres)</label><input id="mestre-novo" type="text" placeholder="novo código"/>
+            <div class="err" id="mestre-err"></div>
+            <div class="err" style="color:var(--grn)" id="mestre-ok"></div>
+            <button class="btn p" onclick="alterarCodigoMestre()">Alterar Código Mestre</button>
+          </div>
+        </div>
+      </div>
+      <div class="sec" id="sec-backup">
+      <div class="bkp-tabs">
+        <button class="bkp-tab ativo" onclick="bkpTab('dashboard')">◈ Visão Geral</button>
+        <button class="bkp-tab" onclick="bkpTab('manual')">＋ Backup Manual</button>
+        <button class="bkp-tab" onclick="bkpTab('automatico')">⟳ Backup Automático</button>
+        <button class="bkp-tab" onclick="bkpTab('historico')">≡ Histórico</button>
+        <button class="bkp-tab" onclick="bkpTab('restaurar')">↺ Restauração</button>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div class="bkp-panel ativo" id="bkp-panel-dashboard">
+        <div class="cards" id="bkp-dash-cards"></div>
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">O que é incluído em cada backup</span></div>
+          <div style="padding:14px;">
+            <div style="font-size:12px;color:var(--text2);line-height:1.6;">
+              Cada backup captura uma cópia completa e consistente do banco de dados no momento em que é criado —
+              isso garante que nada fique fora de sincronia entre as áreas abaixo.
+            </div>
+            <div class="inclui-grid">
+              <div class="inclui-item"><span class="ok">✓</span> Banco de Dados Completo</div>
+              <div class="inclui-item"><span class="ok">✓</span> Usuários e Permissões</div>
+              <div class="inclui-item"><span class="ok">✓</span> Produtos e Estoque</div>
+              <div class="inclui-item"><span class="ok">✓</span> Crediário e Clientes</div>
+              <div class="inclui-item"><span class="ok">✓</span> Configurações do Sistema</div>
+              <div class="inclui-item"><span class="ok">✓</span> Vendas e Movimentações</div>
+            </div>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Backups mais recentes</span></div>
+          <table><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Tamanho</th></tr></thead>
+          <tbody id="dash-recentes"></tbody></table>
+        </div>
+      </div>
+
+      <!-- BACKUP MANUAL -->
+      <div class="bkp-panel" id="bkp-panel-manual">
+        <div class="tbl-wrap" style="max-width:480px;">
+          <div class="tbl-hd"><span class="tbl-tit">Criar Backup Manual</span></div>
+          <div style="padding:14px;">
+            <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5;">
+              Gera uma cópia completa do banco de dados agora mesmo. Recomendado antes de mudanças importantes
+              (promoções grandes, alteração de preços em massa, fim de mês).
+            </div>
+            <label>Descrição (opcional)</label>
+            <input id="man-desc" placeholder="Ex: Antes da promoção de aniversário"/>
+            <div class="ok-msg" id="man-ok"></div>
+            <div class="err-msg" id="man-err"></div>
+            <button class="btn p" id="man-btn" onclick="criarBackupManual()">＋ Criar Backup Agora</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BACKUP AUTOMÁTICO -->
+      <div class="bkp-panel" id="bkp-panel-automatico">
+        <div class="tbl-wrap" style="max-width:480px;">
+          <div class="tbl-hd"><span class="tbl-tit">Backup Automático</span></div>
+          <div style="padding:14px;">
+            <div class="toggle-row">
+              <div class="toggle" id="auto-toggle" onclick="alternarAuto()"></div>
+              <div>
+                <div style="font-size:13px;font-weight:600;" id="auto-status-label">Desativado</div>
+                <div style="font-size:11px;color:var(--text3);">Cria backups automaticamente em intervalos regulares</div>
+              </div>
+            </div>
+            <label>Intervalo entre backups</label>
+            <select id="auto-intervalo">
+              <option value="6">A cada 6 horas</option>
+              <option value="12">A cada 12 horas</option>
+              <option value="24">Diariamente (24h)</option>
+              <option value="48">A cada 2 dias</option>
+              <option value="168">Semanalmente</option>
+            </select>
+            <label>Quantidade de backups automáticos a manter</label>
+            <input id="auto-manter" type="number" min="1" step="1"/>
+            <div style="font-size:11px;color:var(--text3);margin:-4px 0 12px;">Backups automáticos mais antigos além deste limite são excluídos automaticamente. Backups manuais nunca são excluídos automaticamente.</div>
+            <div id="auto-info" style="font-size:11px;color:var(--text2);margin-bottom:12px;line-height:1.6;"></div>
+            <div class="err-msg" id="auto-err"></div>
+            <div class="ok-msg" id="auto-ok"></div>
+            <button class="btn p" onclick="salvarConfigAuto()">Salvar Configuração</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTÓRICO -->
+      <div class="bkp-panel" id="bkp-panel-historico">
+        <div class="tbl-wrap">
+          <div class="tbl-hd">
+            <span class="tbl-tit" id="hist-count">Histórico de Backups</span>
+            <button class="btn sm" onclick="carregarHistorico()">↺ Atualizar</button>
+          </div>
+          <table><thead><tr><th>Data/Hora</th><th>Tipo</th><th>Descrição</th><th>Tamanho</th><th>Criado por</th><th>Ações</th></tr></thead>
+          <tbody id="bkp-tb-historico"></tbody></table>
+        </div>
+      </div>
+
+      <!-- RESTAURAÇÃO -->
+      <div class="bkp-panel" id="bkp-panel-restaurar">
+        <div class="tbl-wrap" style="max-width:560px;">
+          <div class="tbl-hd"><span class="tbl-tit">Restaurar de Arquivo Enviado</span></div>
+          <div style="padding:14px;">
+            <div style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.5;">
+              Envie um arquivo <code>.sqlite</code> baixado anteriormente para restaurar o sistema a partir dele.
+              Um backup de segurança do estado atual será criado automaticamente antes.
+            </div>
+            <div class="upload-area" id="upload-area" onclick="document.getElementById('upload-input').click()">
+              <div id="upload-label">📁 Clique para selecionar um arquivo .sqlite<br/><span style="font-size:10px;">ou arraste e solte aqui</span></div>
+              <input type="file" id="upload-input" accept=".sqlite,.db" onchange="arquivoSelecionado(this.files[0])"/>
+            </div>
+            <div class="err-msg" id="upload-err"></div>
+            <button class="btn d" id="upload-btn" style="display:none;margin-top:10px;" onclick="abrirConfirmacaoRestauracao(null,'upload')">↺ Restaurar deste Arquivo</button>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text3);max-width:560px;">
+          Para restaurar a partir de um backup já existente no sistema, vá até
+          <span style="color:var(--acc);cursor:pointer;" onclick="bkpTab('historico')">Histórico</span> e use o botão "Restaurar" na linha desejada.
+        </div>
+      </div>
+
+      </div>
+
+      <!-- CARGA -->
+      <div class="sec" id="sec-carga">
+        <div class="cards">
+          <div class="card"><div class="card-n" id="carga-stat-pendentes">0</div><div class="card-l">Pendentes de Envio</div></div>
+          <div class="card"><div class="card-n" id="carga-stat-aplicadas">0</div><div class="card-l">Já Recebidas pelo PDV</div></div>
+        </div>
+
+        <div class="tbl-wrap" style="margin-bottom:16px;">
+          <div class="tbl-hd"><span class="tbl-tit">Enviar Atualização para o PDV</span></div>
+          <div style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;gap:8px;">
+              <input id="carga-cod" type="text" placeholder="Código / PLU do produto" style="flex:1;" onchange="cargaBuscarProd()"/>
+              <input id="carga-nome" type="text" placeholder="Nome do produto" readonly style="flex:2;"/>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <select id="carga-campo" onchange="cargaBuscarProd()" style="flex:1;">
+                <option value="preco">Preço</option>
+                <option value="estoque">Estoque</option>
+                <option value="estoque_min">Estoque Mínimo</option>
+                <option value="nome">Nome</option>
+                <option value="categoria">Categoria</option>
+                <option value="ativo">Ativo (1 ou 0)</option>
+              </select>
+              <input id="carga-valor-atual" type="text" placeholder="Valor atual" readonly style="flex:1;"/>
+              <input id="carga-valor-novo" type="text" placeholder="Novo valor" style="flex:1;"/>
+              <button class="btn p" onclick="cargaEnfileirar()">+ Adicionar à Fila</button>
+            </div>
+            <div id="carga-msg" style="font-size:12px;min-height:16px;"></div>
+          </div>
+        </div>
+
+        <div class="tbl-wrap" style="margin-bottom:16px;">
+          <div class="tbl-hd"><span class="tbl-tit">Fila de Envio (aguardando o PDV receber)</span><button class="btn sm" onclick="carregarCarga()">↻</button></div>
+          <table><thead><tr><th>Código</th><th>Produto</th><th>Campo</th><th>De</th><th>Para</th><th>Enviado por</th><th>Quando</th></tr></thead>
+            <tbody id="carga-tbl-pendentes"></tbody>
+          </table>
+        </div>
+
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Histórico Recebido</span></div>
+          <table><thead><tr><th>Código</th><th>Produto</th><th>Campo</th><th>Valor Aplicado</th><th>Recebido em</th></tr></thead>
+            <tbody id="carga-tbl-aplicadas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SOBRE -->
+      <div class="sec" id="sec-sobre">
+        <div class="cards">
+          <div class="card"><div class="card-n" id="sobre-versao">—</div><div class="card-l">Versão</div></div>
+          <div class="card"><div class="card-n" id="sobre-ambiente">—</div><div class="card-l">Ambiente</div></div>
+          <div class="card"><div class="card-n" id="sobre-usuario">—</div><div class="card-l">Usuário Logado</div></div>
+        </div>
+
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Sistema PDV Soares</span></div>
+          <div style="padding:14px;">
+            <div style="font-size:12px;color:var(--text2);line-height:1.6;">
+              Sistema de automação comercial offline-first para supermercados, composto pelos módulos
+              PDV e Painel Administrativo. Desenvolvido sob medida para o Supermercado Soares.
+            </div>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Módulos do Sistema</span></div>
+          <div style="padding:14px;">
+            <div class="inclui-grid">
+              <div class="inclui-item"><span class="ok">✓</span> PDV / Caixa</div>
+              <div class="inclui-item"><span class="ok">✓</span> Painel Administrativo</div>
+              <div class="inclui-item"><span class="ok">✓</span> Crediário</div>
+              <div class="inclui-item"><span class="ok">✓</span> Vales</div>
+              <div class="inclui-item"><span class="ok">✓</span> Central de Backup</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Tecnologia</span></div>
+          <table><tbody>
+            <tr><td style="color:var(--text3);width:160px;">Backend</td><td>Node.js · Express · Socket.io</td></tr>
+            <tr><td style="color:var(--text3);">Banco de Dados</td><td>SQLite (sql.js)</td></tr>
+            <tr><td style="color:var(--text3);">Autenticação</td><td>JWT + bcrypt (RBAC: admin, gerente, operador)</td></tr>
+            <tr><td style="color:var(--text3);">Frontend</td><td>HTML · CSS · JavaScript Vanilla</td></tr>
+          </tbody></table>
+        </div>
+
+        <div class="tbl-wrap">
+          <div class="tbl-hd"><span class="tbl-tit">Histórico de Versão</span></div>
+          <div style="padding:14px;">
+            <div style="font-size:12px;color:var(--text2);line-height:1.7;">
+              <strong>v1.4.1</strong><br/>
+              &nbsp;&nbsp;• Entrada rápida com "*" passou a aceitar quantidade decimal (ex: 0,784*CÓDIGO) e códigos longos — antes o campo cortava em 14 caracteres e a vírgula era lida como zero<br/>
+              &nbsp;&nbsp;• PIX segue sozinho depois da aprovação: o botão manual de confirmação deixou de ser necessário. Negado, expirado, erro ou PicJoy indisponível informam o motivo e devolvem o operador ao pagamento<br/>
+              &nbsp;&nbsp;• O servidor passou a conferir no PicJoy a transação de PIX/débito/crédito antes de gravar a venda (existência, aprovação, meio de pagamento e valor) — antes essa checagem existia só no frontend<br/>
+              &nbsp;&nbsp;• Sangria e suprimento passaram a exigir autorização de supervisor (login e senha de admin/gerente, validada no servidor)<br/>
+              &nbsp;&nbsp;• Corrigido: errar a senha do supervisor derrubava o operador para a tela de login e recarregava o PDV, perdendo a venda em andamento<br/>
+              &nbsp;&nbsp;• Corrigido: aplicar desconto re-disparava a forma de pagamento já selecionada — em débito/crédito isso abria uma NOVA transação no PicJoy<br/>
+              &nbsp;&nbsp;• Corrigido: desconto percentual era gravado como valor em reais, divergindo do total mostrado no PDV<br/>
+              &nbsp;&nbsp;• Balança (F3) virou serviço próprio: o PDV solicita a pesagem e usa a leitura recebida, com estados de equipamento (aguardando, pesando, estabilizando, estável, erro, desconectada, ocupada). Se a balança falha, o PDV não estima peso nenhum<br/>
+              &nbsp;&nbsp;• ENTER e F5 também confirmam no campo de desconto, no peso da balança e em sangria/suprimento<br/>
+              <br/>
+              <strong>v1.4.0</strong><br/>
+              &nbsp;&nbsp;• F7 agora abre um popup simples pra digitar a posição do item a cancelar (em vez de precisar clicar numa lista)<br/>
+              <br/>
+              <strong>v1.3.0</strong><br/>
+              &nbsp;&nbsp;• Suporte a código de barras de produtos por peso (padrão "2 PPPPP VVVVV C"): reconhece, decodifica e adiciona automaticamente, sem precisar da balança manual (F3)<br/>
+              <br/>
+              <strong>v1.2.1</strong><br/>
+              &nbsp;&nbsp;• Removida função órfã (simularMaquininha) que aprovava pagamento por cartão sem consultar o PicJoy — já não era chamada por nenhum fluxo real, mas foi eliminada por segurança<br/>
+              &nbsp;&nbsp;• Confirmado: se o PicJoy estiver indisponível, débito e crédito não aprovam e não finalizam a venda<br/>
+              &nbsp;&nbsp;• Simplificado tempo de processamento do PicJoy (removida lógica de "demanda", desnecessária para o volume real de uso)<br/>
+              <br/>
+              <strong>v1.2.0</strong><br/>
+              &nbsp;&nbsp;• PIX, débito e crédito agora são processados por um serviço financeiro interno (PicJoy), com aprovação/recusa reais em vez de simulação fixa<br/>
+              &nbsp;&nbsp;• Débito e crédito ganharam uma etapa real de processamento (antes eram confirmados instantaneamente, sem passar por nenhuma validação)<br/>
+              &nbsp;&nbsp;• Recibo agora traz NSU e código de autorização reais em pagamentos com cartão<br/>
+              <br/>
+              <strong>v1.1.2</strong><br/>
+              &nbsp;&nbsp;• Corrigido: quando a porta 3000 já estava em uso, o servidor virava um processo "zumbi" (nunca ligava, nunca morria), fazendo o PDV/Admin travar por até 30s ao abrir. Agora falha na hora, com mensagem clara<br/>
+              <br/>
+              <strong>v1.1.1</strong><br/>
+              &nbsp;&nbsp;• Limite de payload aumentado para 50mb (corrige erro 413 ao restaurar backups grandes)<br/>
+              &nbsp;&nbsp;• Handlers globais de erro no processo do servidor (evita crash silencioso)<br/>
+              &nbsp;&nbsp;• Corrigido: cancelamento de venda sem try/catch podia gerar erro 500 malformado em caso de falha<br/>
+              &nbsp;&nbsp;• Timeout global de 15s nas rotas da API (exceto backup, que pode legitimamente demorar mais)<br/>
+              &nbsp;&nbsp;• Auditoria de robustez: confirmado que validação de vendas/login, formato de parâmetros do banco e persistência de dados fora do instalador já estavam corretos<br/>
+              <br/>
+              <strong>v1.1.0</strong><br/>
+              &nbsp;&nbsp;• Corrigido: Admin não abria com o PDV já em execução (conflito de identidade entre os dois instaladores)<br/>
+              &nbsp;&nbsp;• Funcionalidade de "Carga" desativada — código mantido no sistema, mas sem acesso pela interface ou pela API, pronta para reativação futura<br/>
+              &nbsp;&nbsp;• Edição de produtos voltou a aplicar preço/estoque/etc. imediatamente (revertido, já que a fila de Carga está desativada)<br/>
+              <br/>
+              <strong>v1.0.0</strong><br/>
+              &nbsp;&nbsp;• Corrigido: Admin não abria com o PDV já em execução (conflito de identidade entre os dois instaladores)<br/>
+              &nbsp;&nbsp;• Edições de preço/estoque/nome/categoria/status em Produtos agora entram na fila de Carga, não aplicam direto — só o PDV recebe (Ctrl+C ou automático) é que efetiva a mudança<br/>
+              &nbsp;&nbsp;• Aba "Sobre" fixada no rodapé real da barra lateral (não só último item da lista)<br/>
+              &nbsp;&nbsp;• Nova seção "Carga" no Admin: envia atualizações (preço, estoque, etc.) para a fila de sincronização do PDV<br/>
+              &nbsp;&nbsp;• Nova função "Receber Carga": Ctrl+C no PDV sincroniza atualizações enviadas pelo Admin (fila real no backend), com popup de progresso que fecha sozinho<br/>
+              &nbsp;&nbsp;• Verificação automática de carga a cada 5 minutos, em segundo plano<br/>
+              &nbsp;&nbsp;• PIX agora abre em popup separado da tela de pagamento, com QR Code real e escaneável (biblioteca offline)<br/>
+              &nbsp;&nbsp;• Removido aviso de "demonstrativo" e dica de câmera na tela do PIX<br/>
+              &nbsp;&nbsp;• CPF na nota (Insert) movido para a tela inicial, não mais durante o fechamento<br/>
+              &nbsp;&nbsp;• Valor recebido em dinheiro agora é informado dentro da própria caixa "Dinheiro" na tela de pagamento<br/>
+              &nbsp;&nbsp;• Corrigida barra de rolagem indevida no PDV (layout agora se ajusta ao espaço real da tela)<br/>
+              &nbsp;&nbsp;• F1 na tela inicial corrigido: agora abre pesquisa de produto (como F2), não mais busca de cliente<br/>
+              &nbsp;&nbsp;• Popup de quantidade ao selecionar produto via pesquisa (F1/F2)<br/>
+              &nbsp;&nbsp;• Menu F11 numerado (1-7) com navegação por teclado, incluindo Abertura de Caixa manual<br/>
+              &nbsp;&nbsp;• Corrigido bug que impedia F1 de selecionar "Dinheiro" na tela de pagamento<br/>
+              &nbsp;&nbsp;• PIX agora exibe QR Code demonstrativo, valor e status de aguardando pagamento<br/>
+              &nbsp;&nbsp;• Novo: informar CPF na nota via tecla Insert durante o pagamento<br/>
+              &nbsp;&nbsp;• Novo: Ctrl+C inicia Receber Carga (entrada de estoque)<br/>
+              &nbsp;&nbsp;• Corrigido PDV não preenchendo a tela toda no modo kiosk (janela agora usa a resolução real do monitor)<br/>
+              &nbsp;&nbsp;• Redesign visual do Admin: paleta azul (mesma linguagem do PDV), cantos arredondados e sombras<br/>
+              &nbsp;&nbsp;• Ícones da barra lateral trocados de caracteres Unicode para SVG vetorial (nitidez em qualquer resolução)<br/>
+              &nbsp;&nbsp;• Aba "Sobre" adicionada ao Admin<br/>
+              &nbsp;&nbsp;• Menu "Comunicações" e "Ir ao PDV" removidos da navegação do Admin<br/>
+              &nbsp;&nbsp;• Menu de Funções do PDV (F11) reorganizado em lista vertical<br/>
+              &nbsp;&nbsp;• PDV agora abre em modo kiosk (tela cheia real, sem barra de título)<br/>
+              &nbsp;&nbsp;• Corrigido F4 com carrinho vazio bloqueando o Alt+F4 do Windows<br/>
+              &nbsp;&nbsp;• Corrigida reconexão do Socket.io em sessão persistida (reload)<br/>
+              &nbsp;&nbsp;• Notificações em tempo real de solicitações de limite de crediário
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size:11px;color:var(--text3);margin-top:6px;" id="sobre-rodape">
+          Supermercado Soares — Sistema PDV Soares v1.0.0
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PRODUTO -->
+<div class="overlay" id="ov-prod">
+  <div class="modal">
+    <div class="mhd"><span class="mtit" id="prod-mtit">Novo Produto</span></div>
+    <div class="mbody">
+      <input type="hidden" id="prod-id"/>
+      <div class="fgrid">
+        <div><label>Código *</label><input id="prod-cod" type="text"/></div>
+        <div><label>PLU</label><input id="prod-plu" type="text" placeholder="ex: 1"/></div>
+        <div><label>Nome *</label><input id="prod-nome" type="text"/></div>
+        <div><label>Categoria (prefixo curto)</label>
+          <input id="prod-cat" type="text" value="Geral" maxlength="6" list="cat-sugestoes" placeholder="Ex: V, P, CG..."/>
+          <datalist id="cat-sugestoes">
+            <option value="V">Verduras e Legumes</option>
+            <option value="FR">Frutas</option>
+            <option value="P">Padaria</option>
+            <option value="CG">Açougue / Carnes</option>
+            <option value="FRI">Frios e Laticínios</option>
+            <option value="BB">Bebidas</option>
+            <option value="MER">Mercearia</option>
+            <option value="LMP">Limpeza</option>
+            <option value="HIG">Higiene Pessoal</option>
+            <option value="CONG">Congelados</option>
+            <option value="Geral">Geral</option>
+          </datalist>
+        </div>
+        <div><label>Preço (R$) *</label><input id="prod-preco" type="number" step="0.01" min="0"/></div>
+        <div><label>Estoque</label><input id="prod-est" type="number" step="0.1" min="0" value="0"/></div>
+        <div><label>Estoque Mínimo</label><input id="prod-estmin" type="number" step="0.1" min="0" value="0"/></div>
+        <div><label>Fornecedor</label><input id="prod-forn" type="text"/></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
+        <input type="checkbox" id="prod-peso" style="width:auto;margin-bottom:0"/>
+        <label style="margin-bottom:0;text-transform:none;letter-spacing:0;font-size:13px">Produto por peso (kg)</label>
+      </div>
+      <div class="err" id="prod-err"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn p" id="btn-salvar-prod" onclick="salvarProd()">Salvar</button>
+      <button class="btn" onclick="fechOv('ov-prod')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL USUÁRIO -->
+<div class="overlay" id="ov-user">
+  <div class="modal">
+    <div class="mhd"><span class="mtit" id="user-mtit">Novo Usuário</span></div>
+    <div class="mbody">
+      <input type="hidden" id="user-id"/>
+      <label>Nome *</label><input id="user-nome" type="text"/>
+      <label>Login *</label><input id="user-login" type="text"/>
+      <label>Senha <span id="user-senha-hint" style="color:var(--text3);font-size:10px"></span></label>
+      <input id="user-senha" type="password" placeholder="••••"/>
+      <label>Cargo</label>
+      <select id="user-cargo">
+        <option value="operador">Operador</option>
+        <option value="gerente">Gerente</option>
+        <option value="admin">Administrador</option>
+      </select>
+      <div class="err" id="user-err"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn p" onclick="salvarUser()">Salvar</button>
+      <button class="btn" onclick="fechOv('ov-user')">Cancelar</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="ov-confirmar-restauro">
+  <div class="modal">
+    <div class="mhd"><span class="mtit perigo">⚠ Confirmar Restauração</span><button class="btn sm" onclick="fechOv('ov-confirmar-restauro')">×</button></div>
+    <div class="mbody">
+      <div class="aviso-perigo">
+        <strong>Esta ação substitui todos os dados atuais</strong> — vendas, produtos, usuários, crediário e
+        configurações registrados após este backup serão perdidos. Um backup de segurança do estado atual
+        será criado automaticamente antes, permitindo desfazer se necessário.
+      </div>
+      <div id="restauro-alvo-info" style="font-size:12px;color:var(--text2);margin-bottom:12px;"></div>
+      <label>Para confirmar, digite <strong style="color:var(--red)">RESTAURAR</strong> abaixo</label>
+      <input id="restauro-confirm-texto" placeholder="Digite RESTAURAR" autocomplete="off"/>
+      <div class="err-msg" id="restauro-err"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn d" id="restauro-btn" onclick="executarRestauracao()">Restaurar Agora</button>
+      <button class="btn" onclick="fechOv('ov-confirmar-restauro')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-detalhe">
+  <div class="modal wide">
+    <div class="mhd"><span class="mtit" id="det-titulo">Detalhes do Cliente</span><button class="btn sm" onclick="fechOv('ov-detalhe')">×</button></div>
+    <div class="mbody" id="det-corpo"></div>
+    <div class="mfoot" id="det-acoes"></div>
+  </div>
+</div>
+
+<!-- OVERLAY: BLOQUEAR -->
+<div class="overlay" id="ov-bloquear">
+  <div class="modal">
+    <div class="mhd"><span class="mtit">Bloquear Conta</span><button class="btn sm" onclick="fechOv('ov-bloquear')">×</button></div>
+    <div class="mbody">
+      <input type="hidden" id="bl-id"/>
+      <label>Motivo do Bloqueio</label>
+      <textarea id="bl-motivo" rows="3" placeholder="Ex: Saldo em atraso há mais de 60 dias"></textarea>
+      <div class="err-msg" id="bl-err"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn d" onclick="confirmarBloqueio()">Bloquear</button>
+      <button class="btn" onclick="fechOv('ov-bloquear')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY: SOLICITAR LIMITE -->
+<div class="overlay" id="ov-sol-limite">
+  <div class="modal">
+    <div class="mhd"><span class="mtit">Solicitar Aumento de Limite</span><button class="btn sm" onclick="fechOv('ov-sol-limite')">×</button></div>
+    <div class="mbody">
+      <input type="hidden" id="sl-cli-id"/>
+      <div id="sl-info" style="margin-bottom:12px;font-size:12px;color:var(--text2);"></div>
+      <label>Novo Limite Solicitado (R$)</label>
+      <input id="sl-valor" type="number" min="0" step="50" placeholder="0.00"/>
+      <label>Justificativa</label>
+      <textarea id="sl-motivo" rows="3" placeholder="Motivo do aumento de limite..."></textarea>
+      <div class="err-msg" id="sl-err"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn p" onclick="confirmarSolicitacao()">Enviar Solicitação</button>
+      <button class="btn" onclick="fechOv('ov-sol-limite')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-vale-associar">
+  <div class="modal">
+    <div class="mhd"><span class="mtit">Associar Conta de Crediário ao Vale</span><button class="btn sm" onclick="fechOv('ov-vale-associar')">×</button></div>
+    <div class="mbody">
+      <label>Buscar Cliente</label>
+      <input id="va-busca" placeholder="Código ou nome..." oninput="debounce(buscarClienteParaVale,300)()"/>
+      <div id="va-resultado-lista"></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-vale-pagar-crediario">
+  <div class="modal" style="max-width:420px;">
+    <div class="mhd"><span class="mtit">Pagar Conta de Crediário com Vale</span><button class="btn sm" onclick="fechOv('ov-vale-pagar-crediario')">×</button></div>
+    <div class="mbody">
+      <div class="detalhe-card" id="vpc-info"></div>
+      <label>Valor a Pagar (R$)</label>
+      <input id="vpc-valor" type="number" min="0.01" step="0.01"/>
+      <div class="err-msg" id="vpc-err"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn p" onclick="confirmarPagarCrediarioComVale()">✓ Confirmar Pagamento</button>
+      <button class="btn" onclick="fechOv('ov-vale-pagar-crediario')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+
+<script src="/shared/api.js?v=161e65c8"></script>
+<script src="/socket.io/socket.io.js" onerror="void 0"></script>
+<script>
+const el=id=>document.getElementById(id);
+const fmt=v=>v==null?'—':parseFloat(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fmtData=d=>d?new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+function fmtBytes(n){
+  if(n<1024)return n+' B';
+  if(n<1024*1024)return (n/1024).toFixed(1)+' KB';
+  return (n/1024/1024).toFixed(2)+' MB';
+}
+function toast(msg,tipo='info'){
+  const t=el('toast');const d=document.createElement('div');
+  d.className='toast-item';
+  const cor={ok:'var(--grn)',err:'var(--red)',info:'var(--acc)',warn:'var(--yel)'}[tipo]||'var(--acc)';
+  d.style.borderLeftColor=cor;d.style.borderLeftWidth='3px';
+  d.textContent=msg;t.appendChild(d);
+  setTimeout(()=>{d.style.opacity='0';d.style.transition='opacity .3s';setTimeout(()=>d.remove(),300);},3500);
+}
+// usada pelos campos de busca (chamada como debounce(fn,ms)() a cada oninput —
+// o timer fica indexado pela própria referência da função, não pelo wrapper).
+let _debounceTimers={};
+function debounce(fn,ms){ return function(){clearTimeout(_debounceTimers[fn]);_debounceTimers[fn]=setTimeout(fn,ms);} }
+setInterval(()=>{ if(el('topo-h')) el('topo-h').textContent=new Date().toLocaleTimeString('pt-BR'); },1000);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.overlay.aberto').forEach(o=>o.classList.remove('aberto')); });
+function fechOv(id){el(id).classList.remove('aberto');}
+function abrOv(id){el(id).classList.add('aberto');setTimeout(()=>{ const f=el(id).querySelector('input:not([type=hidden])'); if(f) f.focus(); },80);}
+
+// ── AUTH ────────────────────────────────────────────────
+let _cargoAtual=null;
+function aplicarVisibilidadePorCargo(cargo){
+  _cargoAtual=cargo;
+  el('nav-backup').style.display = cargo==='admin' ? '' : 'none';
+}
+async function fazerLogin(){
+  const login=el('l-login').value.trim(), senha=el('l-senha').value;
+  el('lerr').textContent='';
+  el('lbtn').innerHTML='<span class="spin"></span>'; el('lbtn').disabled=true;
+  try{
+    const u=await API.login(login,senha);
+    if(u.cargo==='operador'){el('lerr').textContent='Acesso negado.';throw new Error();}
+    el('tela-login').style.display='none';
+    el('app').style.display='flex';
+    el('topo-u').textContent=u.nome+' ['+u.cargo+']';
+    aplicarVisibilidadePorCargo(u.cargo);
+    conectarSocket();
+    irPara('dashboard');
+    carregarSolicitacoes();
+  }catch(e){
+    if(e.message) el('lerr').textContent=e.message;
+    el('lbtn').disabled=false; el('lbtn').textContent='Entrar';
+  }
+}
+function sair(){ if(_socket){_socket.disconnect();_socket=null;} API.logout();location.reload();}
+el('l-senha').addEventListener('keydown',e=>{ if(e.key==='Enter') fazerLogin(); });
+
+// ── SOCKET.IO: emite atualizações em tempo real para o caixa ──
+let _socket=null;
+function conectarSocket(){
+  if(typeof io!=='function') return;
+  if(_socket) return;
+  const token=API.getToken();
+  if(!token) return;
+  _socket=io({auth:{token}});
+  _socket.on('connect', ()=>{ _socket.emit('identificar',{tipo:'admin'}); });
+  _socket.on('connect_error', ()=>{ /* segue operando normalmente sem tempo real */ });
+  // Atualiza o contador de aprovações pendentes e avisa em tempo real, independente da aba aberta
+  _socket.on('crediario:solicitacao_limite', d=>{ toast('Nova solicitação de limite: '+(d?.nome||''),'info'); carregarSolicitacoes(); });
+  _socket.on('crediario:limite_aprovado', ()=>{ carregarSolicitacoes(); });
+  _socket.on('crediario:bloqueio_automatico', d=>{ toast('Cliente bloqueado automaticamente: '+(d?.nome||''),'err'); });
+}
+el('l-login').addEventListener('keydown',e=>{ if(e.key==='Enter') el('l-senha').focus(); });
+
+// ── NAV ─────────────────────────────────────────────────
+function irPara(sec){
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('ativo'));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('ativa'));
+  const ne=el('nav-'+sec); if(ne) ne.classList.add('ativo');
+  const se=el('sec-'+sec); if(se) se.classList.add('ativa');
+  if(sec==='dashboard') carregarDashboard();
+  else if(sec==='produtos') carregarProds();
+  else if(sec==='vendas') carregarVendas();
+  else if(sec==='usuarios') carregarUsers();
+  else if(sec==='aprovacoes') { filtroSol('pendente'); }
+  else if(sec==='estoque') { estTab('resumo'); }
+  else if(sec==='crediario') { credTab('dashboard'); }
+  else if(sec==='vales') { valTab('dashboard'); }
+  else if(sec==='backup') { bkpTab('dashboard'); }
+  else if(sec==='carga') { carregarCarga(); }
+  else if(sec==='sobre') { carregarSobre(); }
+}
+
+// ── CARGA ───────────────────────────────────────────────
+async function cargaBuscarProd(){
+  const cod=el('carga-cod').value.trim();
+  if(!cod) return;
+  try{
+    const p=await API.buscarPorCodigo(cod);
+    el('carga-nome').value=p.nome;
+    const campo=el('carga-campo').value;
+    el('carga-valor-atual').value=(p[campo]!==undefined&&p[campo]!==null)?p[campo]:'';
+  }catch(e){
+    el('carga-nome').value='';
+    el('carga-valor-atual').value='';
+  }
+}
+
+async function cargaEnfileirar(){
+  const cod=el('carga-cod').value.trim();
+  const nome=el('carga-nome').value.trim();
+  const campo=el('carga-campo').value;
+  const valorAtual=el('carga-valor-atual').value;
+  const valorNovo=el('carga-valor-novo').value.trim();
+  const msg=el('carga-msg');
+  if(!cod||!nome){ msg.textContent='Busque um produto válido primeiro.'; msg.style.color='var(--red)'; return; }
+  if(!valorNovo){ msg.textContent='Informe o novo valor.'; msg.style.color='var(--red)'; return; }
+  try{
+    await API.post('/cargas/enfileirar',{
+      produto_codigo:cod, produto_nome:nome, campo, valor_novo:valorNovo, valor_anterior:valorAtual
+    });
+    msg.textContent='Adicionado à fila de envio com sucesso.';
+    msg.style.color='var(--grn)';
+    el('carga-cod').value=''; el('carga-nome').value=''; el('carga-valor-atual').value=''; el('carga-valor-novo').value='';
+    carregarCarga();
+  }catch(e){
+    msg.textContent='Erro: '+e.message;
+    msg.style.color='var(--red)';
+  }
+}
+
+const CARGA_LABEL_CAMPO={preco:'Preço',estoque:'Estoque',estoque_min:'Estoque Mínimo',nome:'Nome',categoria:'Categoria',ativo:'Ativo'};
+
+async function carregarCarga(){
+  const todas=await API.get('/cargas/');
+  const pendentes=todas.filter(c=>c.status==='pendente');
+  const aplicadas=todas.filter(c=>c.status==='aplicado');
+
+  el('carga-stat-pendentes').textContent=pendentes.length;
+  el('carga-stat-aplicadas').textContent=aplicadas.length;
+
+  el('carga-tbl-pendentes').innerHTML=pendentes.length
+    ? pendentes.map(c=>`<tr>
+        <td>${c.produto_codigo}</td><td style="font-family:var(--sans)">${c.produto_nome}</td>
+        <td>${CARGA_LABEL_CAMPO[c.campo]||c.campo}</td>
+        <td style="color:var(--text3)">${c.valor_anterior??'—'}</td>
+        <td style="color:var(--acc)">${c.valor_novo}</td>
+        <td style="font-family:var(--sans)">${c.criado_por||'—'}</td>
+        <td style="color:var(--text3)">${fmtData(c.criado_em)}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px;">Nenhum item pendente de envio.</td></tr>`;
+
+  el('carga-tbl-aplicadas').innerHTML=aplicadas.length
+    ? aplicadas.slice(0,30).map(c=>`<tr>
+        <td>${c.produto_codigo}</td><td style="font-family:var(--sans)">${c.produto_nome}</td>
+        <td>${CARGA_LABEL_CAMPO[c.campo]||c.campo}</td>
+        <td style="color:var(--grn)">${c.valor_novo}</td>
+        <td style="color:var(--text3)">${fmtData(c.aplicado_em)}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px;">Nenhuma atualização recebida ainda.</td></tr>`;
+}
+
+// ── SOBRE ───────────────────────────────────────────────
+// Fonte única da versão exibida no Admin — atualizar SÓ aqui a cada release
+// (deve bater com "version" em package.json e com a entrada mais recente do changelog abaixo).
+const VERSAO_SISTEMA='1.4.1';
+
+async function carregarSobre(){
+  el('sobre-versao').textContent=VERSAO_SISTEMA;
+  el('sobre-rodape').textContent='Supermercado Soares — Sistema PDV Soares v'+VERSAO_SISTEMA;
+  el('sobre-ambiente').textContent=(location.hostname==='localhost'||location.hostname==='127.0.0.1')?'Local':'Rede';
+  el('sobre-usuario').textContent=el('topo-u').textContent||'—';
+}
+
+// ── DASHBOARD ───────────────────────────────────────────
+async function carregarDashboard(){
+  try{
+    const r=await API.resumoVendas();
+    el('c-v').textContent=r.total_vendas||0;
+    el('c-f').textContent=fmt(r.faturamento||0);
+    el('c-t').textContent=fmt(r.ticket_medio||0);
+    el('c-c').textContent=r.canceladas||0;
+    el('tb-ultimas').innerHTML=(r.ultimas||[]).map(v=>{
+      let pg='—'; try{const p=typeof v.pagamento==='string'?JSON.parse(v.pagamento):v.pagamento;pg=p?.tipo||v.pagamento||'—';}catch{pg=v.pagamento||'—';}
+      return `<tr><td>#${v.numero}</td><td>${v.operador}</td><td>${v.caixa}</td><td>${fmt(v.total_final)}</td><td>${pg}</td>
+        <td><span class="badge ${v.status==='concluida'?'ok':'err'}">${v.status}</span></td>
+        <td style="color:var(--text3)">${new Date(v.data).toLocaleString('pt-BR')}</td></tr>`;
+    }).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:14px">Nenhuma venda hoje</td></tr>';
+  }catch(e){console.error(e);}
+}
+
+// ── PRODUTOS ────────────────────────────────────────────
+let _prods=[];
+async function carregarProds(){
+  try{
+    _prods=await API.listarProdutos(el('busca-prod')?.value||'');
+    el('prod-count').textContent=_prods.length+' itens';
+    el('tb-prods').innerHTML=_prods.map(p=>`<tr>
+      <td>${p.codigo}</td><td>${p.nome}</td><td>${fmt(p.preco)}</td>
+      <td style="${p.estoque<=p.estoque_min?'color:var(--red)':''}">${parseFloat(p.estoque).toFixed(p.por_peso?3:0)}</td>
+      <td><span class="badge" style="background:var(--acc-bg);color:var(--acc);font-family:var(--mono)">${p.categoria}</span></td><td>${p.plu||'—'}</td><td>${p.por_peso?'✓':'—'}</td>
+      <td style="display:flex;gap:4px;">
+        <button class="btn sm" onclick="editarProd(${p.id})">Editar</button>
+        <button class="btn sm d" onclick="excluirProd(${p.id},'${p.nome.replace(/'/g,"\\'")}')">×</button>
+      </td></tr>`).join('');
+  }catch(e){console.error(e);}
+}
+function buscarProds(){clearTimeout(buscarProds._t);buscarProds._t=setTimeout(carregarProds,300);}
+function abrirModalProd(){
+  el('prod-id').value='';el('prod-cod').value='';el('prod-plu').value='';el('prod-nome').value='';
+  el('prod-cat').value='Geral';el('prod-preco').value='';el('prod-est').value='0';
+  el('prod-estmin').value='0';el('prod-forn').value='';el('prod-peso').checked=false;
+  el('prod-err').textContent='';el('prod-mtit').textContent='Novo Produto';abrOv('ov-prod');
+}
+function editarProd(id){
+  const p=_prods.find(x=>x.id===id);if(!p)return;
+  el('prod-id').value=p.id;el('prod-cod').value=p.codigo;el('prod-plu').value=p.plu||'';
+  el('prod-nome').value=p.nome;el('prod-cat').value=p.categoria;el('prod-preco').value=p.preco;
+  el('prod-est').value=p.estoque;el('prod-estmin').value=p.estoque_min||0;
+  el('prod-forn').value=p.fornecedor||'';el('prod-peso').checked=!!p.por_peso;
+  el('prod-err').textContent='';el('prod-mtit').textContent='Editar Produto';abrOv('ov-prod');
+}
+async function salvarProd(){
+  const id=el('prod-id').value;
+  const body={codigo:el('prod-cod').value.trim(),nome:el('prod-nome').value.trim(),preco:parseFloat(el('prod-preco').value)||0,
+    estoque:parseFloat(el('prod-est').value)||0,estoque_min:parseFloat(el('prod-estmin').value)||0,
+    categoria:el('prod-cat').value.trim()||'Geral',fornecedor:el('prod-forn').value.trim()||null,
+    plu:el('prod-plu').value.trim()||null,por_peso:el('prod-peso').checked?1:0};
+  if(!body.codigo||!body.nome||!body.preco){el('prod-err').textContent='Código, nome e preço são obrigatórios.';return;}
+  el('btn-salvar-prod').innerHTML='<span class="spin"></span>';
+  try{
+    if(id){
+      const resp=await API.atualizarProduto(id,body);
+      if(resp._campos_enfileirados && resp._campos_enfileirados.length){
+        toast('Adicionado à fila de Carga: '+resp._campos_enfileirados.map(c=>CARGA_LABEL_CAMPO[c]||c).join(', ')+'. O PDV só recebe ao sincronizar.','info');
+      }else{
+        toast('Produto atualizado.','ok');
+      }
+    }else{
+      await API.criarProduto(body);
+      toast('Produto criado.','ok');
+    }
+    fechOv('ov-prod');carregarProds();
+  }
+  catch(e){el('prod-err').textContent=e.message;}
+  el('btn-salvar-prod').textContent='Salvar';
+}
+async function excluirProd(id,nome){
+  if(!confirm('Desativar produto: '+nome+'?'))return;
+  try{await API.deletarProduto(id);carregarProds();}catch(e){alert(e.message);}
+}
+
+// ── VENDAS ──────────────────────────────────────────────
+async function carregarVendas(){
+  const data=el('filtro-data')?.value;
+  let params='limit=100'; if(data)params+=`&data_inicio=${data}&data_fim=${data}`;
+  try{
+    const vs=await API.listarVendas(params);
+    el('tb-vendas').innerHTML=vs.map(v=>{
+      let pg='—';try{const p=typeof v.pagamento==='string'?JSON.parse(v.pagamento):v.pagamento;pg=p?.tipo||v.pagamento||'—';}catch{pg=v.pagamento||'—';}
+      return `<tr><td>#${v.numero}</td><td>${v.operador}</td><td>${v.caixa}</td>
+        <td>${fmt(v.total)}</td><td style="color:var(--red)">${v.desconto>0?'−'+fmt(v.desconto):'—'}</td>
+        <td>${fmt(v.total_final)}</td><td>${pg}</td>
+        <td><span class="badge ${v.status==='concluida'?'ok':'err'}">${v.status}</span></td>
+        <td style="color:var(--text3)">${new Date(v.data).toLocaleString('pt-BR')}</td>
+        <td>${v.status==='concluida'?`<button class="btn sm d" onclick="cancelarVendaAdmin(${v.id},${v.numero})">Cancelar</button>`:'—'}</td></tr>`;
+    }).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:14px">Sem vendas</td></tr>';
+  }catch(e){console.error(e);}
+}
+
+async function cancelarVendaAdmin(id,numero){
+  if(!confirm(`Cancelar a venda #${numero}? Isso estorna o estoque e eventual pagamento em crediário/vale usado nela. Esta ação não pode ser desfeita.`))return;
+  try{
+    await API.patch('/vendas/'+id+'/cancelar',{});
+    toast('Venda #'+numero+' cancelada','ok');
+    carregarVendas();
+  }catch(e){toast(e.message,'err');}
+}
+
+// ── USUÁRIOS ────────────────────────────────────────────
+async function carregarUsers(){
+  try{
+    const us=await API.get('/usuarios');
+    el('tb-users').innerHTML=us.map(u=>`<tr>
+      <td>${u.id}</td><td style="font-family:var(--sans)">${u.nome}</td><td>${u.login}</td><td>${u.cargo}</td>
+      <td><span class="badge ${u.ativo?'ok':'err'}">${u.ativo?'ativo':'inativo'}</span></td>
+      <td><button class="btn sm" onclick="editarUser(${u.id})">Editar</button></td></tr>`).join('');
+  }catch(e){console.error(e);}
+}
+function abrirModalUser(){
+  el('user-id').value='';el('user-nome').value='';el('user-login').value='';
+  el('user-senha').value='';el('user-cargo').value='operador';el('user-err').textContent='';
+  el('user-senha-hint').textContent='';el('user-mtit').textContent='Novo Usuário';abrOv('ov-user');
+}
+async function editarUser(id){
+  try{
+    const u=await API.get('/usuarios/'+id);
+    el('user-id').value=u.id;el('user-nome').value=u.nome;el('user-login').value=u.login;
+    el('user-senha').value='';el('user-cargo').value=u.cargo;el('user-err').textContent='';
+    el('user-senha-hint').textContent='(deixe em branco para não alterar)';
+    el('user-mtit').textContent='Editar Usuário';abrOv('ov-user');
+  }catch(e){alert(e.message);}
+}
+async function salvarUser(){
+  const id=el('user-id').value;
+  const body={nome:el('user-nome').value.trim(),login:el('user-login').value.trim(),cargo:el('user-cargo').value};
+  const senha=el('user-senha').value; if(senha) body.senha=senha;
+  if(!body.nome||!body.login){el('user-err').textContent='Nome e login são obrigatórios.';return;}
+  try{
+    if(id)await API.put('/usuarios/'+id,body);else await API.post('/usuarios',body);
+    fechOv('ov-user');carregarUsers();
+  }catch(e){el('user-err').textContent=e.message;}
+}
+
+// ── INIT ────────────────────────────────────────────────
+
+/* ── RECUPERAÇÃO ADMIN: esqueci senha ── */
+let _recLogin='';
+function recAdminAbrir(){
+  document.getElementById('rec-admin-overlay').classList.add('aberto');
+  ['rec-step-1','rec-step-2','rec-step-3'].forEach((id,i)=>document.getElementById(id).className='rec-step'+(i===0?' ativo':''));
+  document.getElementById('rec-err-1').textContent='';
+  document.getElementById('rec-login-inp').value='';
+  setTimeout(()=>document.getElementById('rec-login-inp').focus(),80);
+}
+function recAdminFechar(){
+  document.getElementById('rec-admin-overlay').classList.remove('aberto');
+}
+async function recAdminGerar(){
+  const login=document.getElementById('rec-login-inp').value.trim();
+  const errEl=document.getElementById('rec-err-1');
+  const btn=document.getElementById('rec-gerar-btn');
+  errEl.textContent=''; if(!login){errEl.textContent='Informe o login.';return;}
+  btn.disabled=true; btn.textContent='Gerando...';
+  try{
+    const r=await fetch('/api/recuperacao/admin/gerar-codigo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.erro);
+    _recLogin=login;
+    document.getElementById('rec-ok-2').textContent=d.mensagem;
+    document.getElementById('rec-err-2').textContent='';
+    document.getElementById('rec-step-1').className='rec-step';
+    document.getElementById('rec-step-2').className='rec-step ativo';
+    setTimeout(()=>document.getElementById('rec-codigo-inp').focus(),80);
+  }catch(e){errEl.textContent=e.message;}
+  btn.disabled=false; btn.textContent='Gerar Código';
+}
+async function recAdminValidar(){
+  const codigo=document.getElementById('rec-codigo-inp').value.trim();
+  const nova_senha=document.getElementById('rec-senha-inp').value;
+  const errEl=document.getElementById('rec-err-2');
+  const btn=document.getElementById('rec-validar-btn');
+  errEl.textContent='';
+  if(!codigo||!nova_senha){errEl.textContent='Preencha o código e a nova senha.';return;}
+  btn.disabled=true; btn.textContent='Validando...';
+  try{
+    const r=await fetch('/api/recuperacao/admin/validar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:_recLogin,codigo,nova_senha})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.erro);
+    document.getElementById('rec-step-2').className='rec-step';
+    document.getElementById('rec-step-3').className='rec-step ativo';
+    API.limparToken();
+  }catch(e){errEl.textContent=e.message;btn.disabled=false;btn.textContent='Redefinir Senha';}
+}
+
+/* ── APROVAÇÕES ── */
+let _filtroSol='pendente';
+function filtroSol(status){
+  _filtroSol=status;
+  ['pendente','aprovada','rejeitada','todas'].forEach(f=>{
+    const b=document.getElementById('fbtn-'+f);
+    if(b) b.style.background=(_filtroSol===f||(_filtroSol===''&&f==='todas'))?'var(--acc)':'';
+    if(b) b.style.color=(_filtroSol===f||(_filtroSol===''&&f==='todas'))?'#000':'';
+  });
+  carregarAprovacoes();
+}
+async function carregarAprovacoes(){
+  try{
+    const qs=_filtroSol?`?status=${_filtroSol}`:'';
+    const sols=await API.get('/recuperacao/solicitacoes'+qs);
+    const lista=el('sol-lista');
+    if(!sols.length){lista.innerHTML='<div style="color:var(--text3);padding:12px;text-align:center">Nenhuma solicitação encontrada.</div>';return;}
+    lista.innerHTML=sols.map(s=>`
+      <div class="sol-card" id="sol-${s.id}">
+        <div class="sol-header">
+          <div>
+            <div class="sol-nome">${s.usuario_nome} <span style="font-size:11px;color:var(--text3)">(${s.usuario_login})</span></div>
+            <div class="sol-meta">Tipo: ${s.tipo} · ${new Date(s.criado_em).toLocaleString('pt-BR')}</div>
+            ${s.motivo?`<div class="sol-meta">Motivo: ${s.motivo}</div>`:''}
+            ${s.aprovador_nome?`<div class="sol-meta">${s.status==='aprovada'?'Aprovado':'Rejeitado'} por: ${s.aprovador_nome}</div>`:''}
+            ${s.observacao?`<div class="sol-meta">Obs: ${s.observacao}</div>`:''}
+          </div>
+          <span class="sol-badge ${s.status}">${s.status}</span>
+        </div>
+        ${s.status==='pendente'?`
+          <div class="sol-nova-senha" id="nova-senha-wrap-${s.id}">
+            <div style="margin-bottom:6px;font-size:11px;color:var(--text3)">Nova senha (deixe em branco para gerar automaticamente):</div>
+            <input type="text" id="nova-senha-inp-${s.id}" placeholder="opcional" style="width:100%;padding:6px 8px;background:var(--bg);border:1px solid var(--bord2);color:var(--text);font-family:var(--mono);font-size:13px;border-radius:4px;outline:none;margin-bottom:4px;"/>
+            <input type="text" id="obs-inp-${s.id}" placeholder="Observação (opcional)" style="width:100%;padding:6px 8px;background:var(--bg);border:1px solid var(--bord2);color:var(--text);font-family:var(--sans);font-size:12px;border-radius:4px;outline:none;"/>
+          </div>
+          <div class="sol-actions">
+            <button class="sol-btn ap" onclick="mostrarAprov(${s.id})">✓ Aprovar</button>
+            <button class="sol-btn ap p" id="btn-conf-ap-${s.id}" onclick="confirmarAprov(${s.id})" style="display:none;background:var(--grn-bg);">Confirmar Aprovação</button>
+            <button class="sol-btn rej" onclick="rejeitarSol(${s.id})">✕ Rejeitar</button>
+          </div>
+          <div class="err" id="sol-err-${s.id}"></div>
+          <div class="err" style="color:var(--grn);font-size:13px;font-family:var(--mono);" id="sol-ok-${s.id}"></div>
+        `:s.status==='aprovada'?'<div style="font-size:11px;color:var(--grn);margin-top:4px;">✓ Resolvido em '+new Date(s.resolvido_em).toLocaleString('pt-BR')+'</div>'
+        :'<div style="font-size:11px;color:var(--red);margin-top:4px;">✕ Rejeitado em '+new Date(s.resolvido_em).toLocaleString('pt-BR')+'</div>'}
+      </div>`).join('');
+    carregarAuditoria();
+  }catch(e){console.error(e);}
+}
+function mostrarAprov(id){
+  document.getElementById('nova-senha-wrap-'+id).style.display='block';
+  document.getElementById('btn-conf-ap-'+id).style.display='inline-block';
+}
+async function confirmarAprov(id){
+  const novaSenha=document.getElementById('nova-senha-inp-'+id)?.value.trim()||'';
+  const obs=document.getElementById('obs-inp-'+id)?.value.trim()||'';
+  const errEl=document.getElementById('sol-err-'+id);
+  const okEl=document.getElementById('sol-ok-'+id);
+  errEl.textContent='';
+  try{
+    const r=await fetch('/api/recuperacao/solicitacoes/'+id+'/aprovar',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+API.getToken()},
+      body:JSON.stringify({nova_senha:novaSenha||undefined,observacao:obs})
+    });
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.erro);
+    okEl.textContent='✓ Aprovado! Nova senha: '+d.nova_senha_exibir;
+    setTimeout(()=>carregarAprovacoes(),2000);
+  }catch(e){errEl.textContent=e.message;}
+}
+async function rejeitarSol(id){
+  const obs=prompt('Motivo da rejeição (opcional):');
+  if(obs===null)return;
+  try{
+    const r=await fetch('/api/recuperacao/solicitacoes/'+id+'/rejeitar',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+API.getToken()},
+      body:JSON.stringify({observacao:obs})
+    });
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.erro);
+    carregarAprovacoes();
+  }catch(e){alert(e.message);}
+}
+async function carregarAuditoria(){
+  try{
+    const logs=await API.get('/recuperacao/auditoria');
+    const tbody=el('tb-auditoria');
+    if(!tbody)return;
+    tbody.innerHTML=logs.map(l=>`<tr>
+      <td>${l.acao.replace(/_/g,' ')}</td>
+      <td>${l.usuario_nome||l.usuario_login||'—'}</td>
+      <td>${l.responsavel_nome||'—'}</td>
+      <td>${l.modulo}</td>
+      <td style="color:var(--text3);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${l.detalhes||''}">${l.detalhes||'—'}</td>
+      <td style="color:var(--text3)">${new Date(l.data).toLocaleString('pt-BR')}</td>
+    </tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:12px">Sem registros</td></tr>';
+  }catch(e){console.error(e);}
+}
+async function alterarCodigoMestre(){
+  const atual=el('mestre-atual').value;
+  const novo=el('mestre-novo').value.trim();
+  const errEl=el('mestre-err'); const okEl=el('mestre-ok');
+  errEl.textContent=''; okEl.textContent='';
+  if(!atual||!novo){errEl.textContent='Preencha os dois campos.';return;}
+  try{
+    const r=await fetch('/api/recuperacao/comunicacoes/alterar-mestre',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+API.getToken()},
+      body:JSON.stringify({codigo_mestre_atual:atual,novo_codigo:novo})
+    });
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.erro);
+    okEl.textContent=d.mensagem;
+    el('mestre-atual').value=''; el('mestre-novo').value='';
+  }catch(e){errEl.textContent=e.message;}
+}
+
+
+/* ── ESTOQUE ── */
+const _estItems = { entrada:[], saida:[], ajuste:[] };
+let _invProdutos = [];
+let _histOffset = 0;
+
+function estTab(nome){
+  document.querySelectorAll('.est-tab').forEach((t,i)=>{
+    const nomes=['resumo','entrada','saida','ajuste','inventario','historico'];
+    t.classList.toggle('ativo', nomes[i]===nome);
+  });
+  document.querySelectorAll('.est-panel').forEach(p=>p.classList.remove('ativo'));
+  const panel = document.getElementById('est-panel-'+nome);
+  if(panel) panel.classList.add('ativo');
+  if(nome==='resumo') carregarResumoEstoque();
+  if(nome==='historico'){ _histOffset=0; carregarHistorico(); }
+}
+
+async function estBuscarProd(pfx){
+  const cod = el(pfx+'-cod').value.trim();
+  if(!cod) return;
+  try{
+    const p = await API.buscarPorCodigo(cod);
+    el(pfx+'-nome').value = p.nome;
+    if(pfx==='aju') el('aju-qtd-atual').value = parseFloat(p.estoque).toFixed(p.por_peso?3:0);
+  }catch(e){
+    el(pfx+'-nome').value='';
+    if(pfx==='aju') el('aju-qtd-atual').value='';
+  }
+}
+
+function estAddItem(tipo){
+  const pfx = tipo==='entrada'?'ent':tipo==='saida'?'sai':'aju';
+  const cod  = el(pfx+'-cod').value.trim();
+  const nome = el(pfx+'-nome').value.trim();
+  const qtd  = tipo==='ajuste'
+    ? parseFloat(el('aju-qtd-nova').value)
+    : parseFloat(el(pfx+'-qtd').value);
+  if(!cod||!nome||isNaN(qtd)||qtd<0){ return; }
+  const existing = _estItems[tipo].findIndex(i=>i.codigo===cod);
+  const item = tipo==='ajuste'
+    ? { codigo:cod, nome, quantidade_nova:qtd, _atual:el('aju-qtd-atual').value }
+    : { codigo:cod, nome, quantidade:qtd };
+  if(existing>=0) _estItems[tipo][existing]=item;
+  else _estItems[tipo].push(item);
+  estRenderItems(tipo);
+  el(pfx+'-cod').value=''; el(pfx+'-nome').value='';
+  if(tipo==='ajuste'){ el('aju-qtd-atual').value=''; el('aju-qtd-nova').value=''; }
+  else el(pfx+'-qtd').value='';
+  el(pfx+'-cod').focus();
+}
+
+function estRenderItems(tipo){
+  const pfx=tipo==='entrada'?'ent':tipo==='saida'?'sai':'aju';
+  const wrap=el(pfx+'-items');
+  const items=_estItems[tipo];
+  wrap.innerHTML=items.map((it,i)=>{
+    const qtdLabel = tipo==='ajuste'
+      ? `${it._atual||'?'} → ${it.quantidade_nova}`
+      : it.quantidade;
+    return `<div class="est-item">
+      <span class="est-item-nome">${it.nome}</span>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">${it.codigo}</span>
+      <span class="est-item-qtd">${qtdLabel}</span>
+      <span class="est-item-del" onclick="_estItems['${tipo}'].splice(${i},1);estRenderItems('${tipo}')">✕</span>
+    </div>`;
+  }).join('');
+}
+
+async function estConfirmar(tipo){
+  const pfx=tipo==='entrada'?'ent':tipo==='saida'?'sai':'aju';
+  const items=_estItems[tipo];
+  const okEl=el(pfx+'-ok'), errEl=el(pfx+'-err');
+  okEl.textContent=''; errEl.textContent='';
+  if(!items.length){ errEl.textContent='Adicione ao menos um produto.'; return; }
+  const motivo=el(pfx+'-motivo').value.trim()||'';
+  const obs=el(pfx+'-obs')?.value.trim()||'';
+  const body = tipo==='entrada'
+    ? { itens: items.map(i=>({codigo:i.codigo,nome:i.nome,quantidade:i.quantidade})), motivo, observacao:obs, fornecedor:el('ent-fornecedor').value.trim()||undefined }
+    : tipo==='saida'
+    ? { itens: items.map(i=>({codigo:i.codigo,nome:i.nome,quantidade:i.quantidade})), motivo, observacao:obs }
+    : { itens: items.map(i=>({codigo:i.codigo,nome:i.nome,quantidade_nova:i.quantidade_nova})), motivo, observacao:obs };
+  const ep=tipo==='entrada'?'entrada':tipo==='saida'?'saida':'ajuste';
+  try{
+    const r=await fetch('/api/estoque/'+ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+API.getToken()},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.erro);
+    okEl.textContent='✓ '+d.mensagem;
+    _estItems[tipo]=[];
+    estRenderItems(tipo);
+    if(pfx==='ent') el('ent-fornecedor').value='';
+  }catch(e){ errEl.textContent=e.message; }
+}
+
+async function carregarResumoEstoque(){
+  try{
+    const d=await API.get('/estoque/resumo');
+    const grid=el('est-stat-grid');
+    const tipoMap={entrada:'Entradas',saida_manual:'Saídas Manuais',saida_venda:'Saídas por Venda',ajuste:'Ajustes',entrada_estorno:'Estornos'};
+    const tipoItens=(d.por_tipo||[]).map(t=>`<div class="est-stat"><div class="est-stat-n">${t.qtd}</div><div class="est-stat-l">${tipoMap[t.tipo]||t.tipo}</div></div>`).join('');
+    grid.innerHTML=`<div class="est-stat"><div class="est-stat-n">${d.hoje_movs}</div><div class="est-stat-l">Movimentações Hoje</div></div>`+tipoItens;
+    const baixo=el('est-alertas-baixo');
+    baixo.innerHTML=(d.estoque_baixo||[]).map(p=>`
+      <div class="est-alerta ${p.estoque<=0?'critico':'baixo'}">
+        <span>${p.nome}</span>
+        <span style="font-family:var(--mono);font-size:11px;">${parseFloat(p.estoque).toFixed(2)} / min ${parseFloat(p.estoque_min).toFixed(2)}</span>
+      </div>`).join('')||'<div style="color:var(--text3);font-size:12px;padding:6px">Nenhum produto em alerta.</div>';
+    const zerado=el('est-alertas-zerado');
+    zerado.innerHTML=(d.estoque_zerado||[]).map(p=>`
+      <div class="est-alerta critico">
+        <span>${p.nome}</span>
+        <span style="font-family:var(--mono);font-size:11px;color:var(--red)">ZERADO</span>
+      </div>`).join('')||'<div style="color:var(--text3);font-size:12px;padding:6px">Nenhum produto zerado.</div>';
+  }catch(e){console.error(e);}
+}
+
+async function carregarHistorico(){
+  const cod=el('hist-cod').value.trim();
+  const tipo=el('hist-tipo').value;
+  const di=el('hist-di').value;
+  const df=el('hist-df').value;
+  let qs=`limit=50&offset=${_histOffset}`;
+  if(cod) qs+=`&codigo=${encodeURIComponent(cod)}`;
+  if(tipo) qs+=`&tipo=${tipo}`;
+  if(di) qs+=`&data_inicio=${di}`;
+  if(df) qs+=`&data_fim=${df}`;
+  try{
+    const d=await API.get('/estoque/historico?'+qs);
+    el('hist-total').textContent=d.total+' registros';
+    el('tb-historico').innerHTML=(d.rows||[]).map(r=>{
+      const dif=parseFloat(r.diferenca);
+      const difCor=dif>0?'var(--grn)':dif<0?'var(--red)':'var(--text3)';
+      const difStr=(dif>0?'+':'')+dif.toFixed(dif%1===0?0:3);
+      return `<tr>
+        <td style="color:var(--text3)">${new Date(r.data).toLocaleString('pt-BR')}</td>
+        <td style="font-family:var(--sans)">${r.produto_nome}<br/><span style="font-size:10px;color:var(--text3)">${r.produto_codigo}</span></td>
+        <td><span class="est-tipo-badge est-tipo-${r.tipo}">${r.tipo.replace(/_/g,' ')}</span></td>
+        <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text3)" title="${r.motivo}">${r.motivo}</td>
+        <td style="font-family:var(--mono);text-align:right">${parseFloat(r.qtd_anterior).toFixed(3)}</td>
+        <td style="font-family:var(--mono);text-align:right;color:${difCor}">${difStr}</td>
+        <td style="font-family:var(--mono);text-align:right">${parseFloat(r.qtd_nova).toFixed(3)}</td>
+        <td style="font-family:var(--mono);text-align:right;color:${difCor};font-weight:700">${difStr}</td>
+        <td style="color:var(--text3)">${r.operador}</td>
+      </tr>`;
+    }).join('')||'<tr><td colspan="9" style="text-align:center;color:var(--text3);padding:14px">Nenhum registro</td></tr>';
+    const pag=el('hist-pag');
+    pag.innerHTML=`
+      <button class="btn sm" onclick="_histOffset=Math.max(0,_histOffset-50);carregarHistorico()" ${_histOffset===0?'disabled':''}>← Anterior</button>
+      <span>Página ${Math.floor(_histOffset/50)+1} de ${Math.ceil(d.total/50)||1}</span>
+      <button class="btn sm" onclick="_histOffset+=50;carregarHistorico()" ${_histOffset+50>=d.total?'disabled':''}>Próxima →</button>`;
+  }catch(e){console.error(e);}
+}
+
+async function exportarEstoque(){
+  const di=el('hist-di').value;
+  const df=el('hist-df').value;
+  let qs='';
+  if(di) qs+=`&data_inicio=${di}`;
+  if(df) qs+=`&data_fim=${df}`;
+  const url='/api/estoque/exportar?'+qs;
+  const a=document.createElement('a'); a.href=url;
+  a.setAttribute('download','estoque.csv');
+  a.click();
+}
+
+let _invTodos=[];
+async function invCarregarTodos(){
+  try{
+    _invTodos=await API.listarProdutos('');
+    _invTodos=_invTodos.filter(p=>p.ativo);
+    _invProdutos=_invTodos.map(p=>({...p,_contado:null}));
+    el('inv-count').textContent=_invProdutos.length+' produtos';
+    invRender();
+  }catch(e){console.error(e);}
+}
+function invFiltrar(){
+  const q=el('inv-busca').value.toLowerCase();
+  const filtrado=_invProdutos.filter(p=>p.nome.toLowerCase().includes(q)||p.codigo.includes(q));
+  invRender(filtrado);
+}
+function invRender(lista){
+  const prods=lista||_invProdutos;
+  const wrap=el('inv-lista');
+  if(!prods.length){ wrap.innerHTML='<div style="color:var(--text3);font-size:12px;padding:8px">Nenhum produto. Clique em "Carregar Todos Produtos".</div>'; return; }
+  wrap.innerHTML=prods.map((p,i)=>{
+    const idx=_invProdutos.findIndex(x=>x.id===p.id);
+    const contado=_invProdutos[idx]?._contado;
+    const diff=contado!==null&&contado!==''?parseFloat(contado)-parseFloat(p.estoque):null;
+    const diffStr=diff===null?'—':(diff>0?'+':'')+diff.toFixed(3);
+    const diffCor=diff===null?'var(--text3)':diff>0?'var(--grn)':diff<0?'var(--red)':'var(--text2)';
+    return `<div class="est-inv-prod">
+      <div class="est-inv-nome">${p.nome}<br/><span style="font-size:10px;color:var(--text3)">${p.codigo}</span></div>
+      <span class="est-inv-atual">${parseFloat(p.estoque).toFixed(3)}</span>
+      <input class="est-inv-inp" type="number" min="0" step="0.001" placeholder="Contado"
+        value="${contado!==null?contado:''}"
+        oninput="_invProdutos[${idx}]._contado=this.value;invRender(document.getElementById('inv-busca').value?_invProdutos.filter(x=>x.nome.toLowerCase().includes(document.getElementById('inv-busca').value.toLowerCase())||x.codigo.includes(document.getElementById('inv-busca').value)):null)"/>
+      <span class="est-inv-diff" style="color:${diffCor}">${diffStr}</span>
+    </div>`;
+  }).join('');
+}
+async function invConfirmar(){
+  const itens=_invProdutos.filter(p=>p._contado!==null&&p._contado!=='').map(p=>({codigo:p.codigo,nome:p.nome,quantidade_contada:parseFloat(p._contado)}));
+  const obs=el('inv-obs').value.trim();
+  const okEl=el('inv-ok'),errEl=el('inv-err');
+  okEl.textContent=''; errEl.textContent='';
+  if(!itens.length){ errEl.textContent='Nenhum produto com contagem preenchida.'; return; }
+  try{
+    const r=await fetch('/api/estoque/inventario',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+API.getToken()},body:JSON.stringify({itens,observacao:obs})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.erro);
+    okEl.textContent='✓ '+d.mensagem;
+    _invProdutos.forEach(p=>p._contado=null);
+    invRender();
+  }catch(e){ errEl.textContent=e.message; }
+}
+
+// ══════════════════════════════════════════════════════
+// MÓDULO CREDIÁRIO (integrado do antigo /crediario)
+// ══════════════════════════════════════════════════════
+// ── SUB-ABAS ─────────────────────────────────────────────
+function credTab(nome){
+  document.querySelectorAll('.cred-tab').forEach((t,i)=>{
+    const nomes=['dashboard','clientes','novo-cliente','pagamentos','extrato','inadimplencia','solicitacoes','bloqueados'];
+    t.classList.toggle('ativo', nomes[i]===nome);
+  });
+  document.querySelectorAll('.cred-panel').forEach(p=>p.classList.remove('ativo'));
+  const panel=el('cred-panel-'+nome);
+  if(panel) panel.classList.add('ativo');
+  if(nome==='dashboard') credCarregarDashboard();
+  else if(nome==='clientes') carregarClientes();
+  else if(nome==='novo-cliente') limparFormCliente();
+  else if(nome==='inadimplencia') carregarInadimplencia();
+  else if(nome==='solicitacoes') carregarSolicitacoes();
+  else if(nome==='bloqueados') carregarBloqueados();
+}
+
+// ── DASHBOARD ──────────────────────────────────────────
+async function credCarregarDashboard(){
+  try{
+    const r=await API.get('/clientes/relatorio/inadimplencia');
+    const total=r.clientes.reduce((a,c)=>a+c.limite,0);
+    el('cred-dash-cards').innerHTML=`
+      <div class="card"><div class="card-n">${r.clientes.length}</div><div class="card-l">Clientes c/ Saldo</div></div>
+      <div class="card red"><div class="card-n">${fmt(r.total_devedor)}</div><div class="card-l">Total em Aberto</div></div>
+      <div class="card yel"><div class="card-n">${r.total_inadimplentes}</div><div class="card-l">Inadimplentes (+30d)</div></div>
+      <div class="card red"><div class="card-n">${r.total_bloqueados}</div><div class="card-l">Contas Bloqueadas</div></div>
+    `;
+    el('dash-top').innerHTML=r.clientes.slice(0,10).map(c=>`
+      <tr>
+        <td><span style="cursor:pointer;color:var(--acc)" onclick="verDetalhe(${c.id})">${c.nome}</span></td>
+        <td>${c.codigo}</td>
+        <td style="color:var(--red)">${fmt(c.saldo)}</td>
+        <td>${fmt(c.limite)}</td>
+        <td>${statusBadge(c)}</td>
+      </tr>`).join('');
+  }catch(e){toast('Erro ao carregar dashboard','err');}
+}
+
+function statusBadge(c){
+  if(c.bloqueado) return '<span class="badge bl">Bloqueado</span>';
+  if(c.inadimplente) return '<span class="badge err">Inadimplente</span>';
+  if(c.saldo>0) return '<span class="badge yel">Em Aberto</span>';
+  return '<span class="badge ok">Em Dia</span>';
+}
+
+// ── CLIENTES ───────────────────────────────────────────
+async function carregarClientes(){
+  const q=el('busca-cli').value;
+  const f=el('filtro-status').value;
+  let params=`q=${encodeURIComponent(q)}`;
+  if(f==='inadimplente')params+='&inadimplente=1';
+  if(f==='bloqueado')params+='&bloqueado=1';
+  if(f==='ok')params+='&inadimplente=0';
+  try{
+    const lista=await API.get('/clientes?'+params);
+    el('cli-count').textContent=lista.length+' cliente(s)';
+    el('tb-clientes').innerHTML=lista.map(c=>`
+      <tr>
+        <td>${c.codigo}</td>
+        <td style="font-family:var(--sans);cursor:pointer;color:var(--acc)" onclick="verDetalhe(${c.id})">${c.nome}</td>
+        <td>${c.cpf||'—'}</td>
+        <td>${c.telefone||'—'}</td>
+        <td style="color:var(--red)">${fmt(c.saldo)}</td>
+        <td>${fmt(c.limite)}</td>
+        <td>${statusBadge(c)}</td>
+        <td style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button class="btn sm" onclick="verDetalhe(${c.id})">Ver</button>
+          <button class="btn sm" onclick="editarCliente(${c.id})">Editar</button>
+          ${c.bloqueado?`<button class="btn sm g" onclick="desbloquear(${c.id})">Desbloquear</button>`
+                       :`<button class="btn sm d" onclick="abrirBloquear(${c.id})">Bloquear</button>`}
+        </td>
+      </tr>`).join('')||'<tr><td colspan="8" style="text-align:center;padding:14px;color:var(--text3)">Nenhum cliente encontrado</td></tr>';
+  }catch(e){toast('Erro ao carregar clientes','err');}
+}
+
+// ── DETALHE ────────────────────────────────────────────
+async function verDetalhe(id){
+  try{
+    const c=await API.get('/clientes/'+id);
+    const ext=await API.get('/clientes/'+id+'/extrato?limit=5');
+    const vales=await API.get('/clientes/'+id+'/vales').catch(()=>[]);
+    const pct=c.limite>0?Math.min(100,(c.saldo/c.limite)*100):0;
+    const barClass=pct>=90?'crit':pct>=70?'warn':'';
+    el('det-titulo').textContent=c.nome;
+    el('det-corpo').innerHTML=`
+      <div class="detalhe-card">
+        <div class="detalhe-nome">${c.nome}</div>
+        <div style="font-size:11px;color:var(--text3)">Código: ${c.codigo}${c.cpf?' · CPF: '+c.cpf:''}</div>
+        <div class="detalhe-grid">
+          <div class="detalhe-campo"><label>Saldo Devedor</label><span style="color:var(--red)">${fmt(c.saldo)}</span></div>
+          <div class="detalhe-campo"><label>Limite</label><span>${fmt(c.limite)}</span></div>
+          <div class="detalhe-campo"><label>Disponível</label><span style="color:var(--grn)">${fmt(c.limite-c.saldo)}</span></div>
+          <div class="detalhe-campo"><label>Dias em Atraso</label><span style="color:${c.dias_atraso>30?'var(--red)':'var(--text)'}">${c.dias_atraso}d</span></div>
+          ${c.telefone?`<div class="detalhe-campo"><label>Telefone</label><span>${c.telefone}</span></div>`:''}
+          ${c.email?`<div class="detalhe-campo"><label>E-mail</label><span>${c.email}</span></div>`:''}
+        </div>
+        <div style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:3px;">
+            <span>Uso do limite</span><span>${pct.toFixed(1)}%</span>
+          </div>
+          <div class="limite-bar-wrap"><div class="limite-bar ${barClass}" style="width:${pct}%"></div></div>
+        </div>
+        ${statusBadge(c)} ${c.motivo_bloqueio?`<span style="font-size:11px;color:var(--text3);margin-left:8px">${c.motivo_bloqueio}</span>`:''}
+      </div>
+      ${vales.length?`
+        <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Vales-Crédito Associados</div>
+        <div class="detalhe-card" style="margin-bottom:16px;">
+          ${vales.map(v=>`
+            <div class="inad-row" style="cursor:pointer" onclick="fechOv('ov-detalhe');abrirDetalheVale(${v.id})">
+              <div class="inad-nome">${v.codigo} <span style="color:var(--text3)">${v.motivo||''}</span></div>
+              <div style="display:flex;gap:10px;align-items:center;">${valeStatusBadge(v)}<span class="inad-saldo">${fmt(v.saldo)}</span></div>
+            </div>`).join('')}
+        </div>
+      `:''}
+      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Últimas Movimentações</div>
+      <div>${ext.transacoes.length?ext.transacoes.map(renderTx).join(''):'<div style="padding:10px;color:var(--text3);font-size:12px;">Nenhuma movimentação</div>'}</div>
+    `;
+    el('det-acoes').innerHTML=`
+      <button class="btn sm p" onclick="fechOv('ov-detalhe');_pagCliId=${c.id};_pagCliNome='${c.nome.replace(/'/g,"\\'")}';credTab('pagamentos');setTimeout(()=>preencherPagCliente(${c.id},'${c.nome.replace(/'/g,"\\'")}'),200)">$ Pagamento</button>
+      <button class="btn sm" onclick="fechOv('ov-detalhe');_extCliId=${c.id};credTab('extrato');setTimeout(()=>carregarExtrato(${c.id}),200)">≡ Extrato</button>
+      <button class="btn sm" onclick="fechOv('ov-detalhe');abrirSolLimite(${c.id},${c.limite},'${c.nome.replace(/'/g,"\\'")}')">↑ Limite</button>
+      ${c.bloqueado
+        ?`<button class="btn sm g" onclick="fechOv('ov-detalhe');desbloquear(${c.id})">Desbloquear</button>`
+        :`<button class="btn sm d" onclick="fechOv('ov-detalhe');abrirBloquear(${c.id})">Bloquear</button>`}
+    `;
+    abrOv('ov-detalhe');
+  }catch(e){toast('Erro ao carregar detalhes','err');}
+}
+
+function renderTx(tx){
+  return `<div class="tx-row">
+    <div>
+      <span class="tx-tipo ${tx.tipo}">${tx.tipo}</span>
+      <div class="tx-desc">${tx.descricao}</div>
+      <div class="tx-data">${fmtData(tx.data)}</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="tx-valor ${tx.tipo}">${tx.tipo==='pagamento'||tx.tipo==='estorno'?'-':'+'}${fmt(tx.valor)}</div>
+      <div style="font-size:10px;color:var(--text3)">Saldo: ${fmt(tx.saldo_posterior)}</div>
+    </div>
+  </div>`;
+}
+
+// ── FORM CLIENTE ───────────────────────────────────────
+function limparFormCliente(){
+  el('form-cli-tit').textContent='Novo Cliente';
+  el('fc-id').value='';el('fc-cod').value='';el('fc-cpf').value='';
+  el('fc-nome').value='';el('fc-tel').value='';el('fc-email').value='';
+  el('fc-end').value='';el('fc-lim').value='';el('fc-err').textContent='';
+}
+async function editarCliente(id){
+  try{
+    const c=await API.get('/clientes/'+id);
+    el('form-cli-tit').textContent='Editar Cliente';
+    el('fc-id').value=c.id;el('fc-cod').value=c.codigo;el('fc-cpf').value=c.cpf||'';
+    el('fc-nome').value=c.nome;el('fc-tel').value=c.telefone||'';
+    el('fc-email').value=c.email||'';el('fc-end').value=c.endereco||'';
+    el('fc-lim').value=c.limite;el('fc-err').textContent='';
+    credTab('novo-cliente');
+  }catch(e){toast('Erro ao carregar cliente','err');}
+}
+async function salvarCliente(){
+  const id=el('fc-id').value;
+  const body={codigo:el('fc-cod').value.trim(),nome:el('fc-nome').value.trim(),
+    cpf:el('fc-cpf').value.trim(),telefone:el('fc-tel').value.trim(),
+    email:el('fc-email').value.trim(),endereco:el('fc-end').value.trim(),
+    limite:parseFloat(el('fc-lim').value)||0};
+  if(!body.codigo){el('fc-err').textContent='Código obrigatório.';return;}
+  if(!body.nome){el('fc-err').textContent='Nome obrigatório.';return;}
+  if(body.limite<0){el('fc-err').textContent='Limite não pode ser negativo.';return;}
+  try{
+    if(id) await API.put('/clientes/'+id,body);
+    else await API.post('/clientes',body);
+    toast(id?'Cliente atualizado!':'Cliente cadastrado!','ok');
+    credTab('clientes');
+    notificarComunicacoes(id?'edicao_cliente':'novo_cliente',{nome:body.nome,codigo:body.codigo,limite:body.limite});
+  }catch(e){el('fc-err').textContent=e.message;}
+}
+
+// ── BLOQUEIO ───────────────────────────────────────────
+let _blClienteId=null;
+function abrirBloquear(id){_blClienteId=id;el('bl-id').value=id;el('bl-motivo').value='';el('bl-err').textContent='';abrOv('ov-bloquear');}
+async function confirmarBloqueio(){
+  const motivo=el('bl-motivo').value.trim();
+  try{
+    await API.post('/clientes/'+_blClienteId+'/bloquear',{motivo});
+    fechOv('ov-bloquear');toast('Conta bloqueada','warn');
+    carregarClientes();
+    notificarComunicacoes('bloqueio',{motivo});
+  }catch(e){el('bl-err').textContent=e.message;}
+}
+async function desbloquear(id){
+  try{
+    await API.post('/clientes/'+id+'/desbloquear',{});
+    toast('Conta desbloqueada','ok');carregarClientes();carregarBloqueados();
+  }catch(e){toast(e.message,'err');}
+}
+
+// ── PAGAMENTOS ─────────────────────────────────────────
+let _pagCliId=null,_pagCliNome='';
+async function buscarClientePag(){
+  const q=el('pag-busca').value.trim();if(q.length<2)return;
+  try{
+    const lista=await API.get('/clientes?q='+encodeURIComponent(q));
+    el('pag-resultado-lista').innerHTML=lista.slice(0,8).map(c=>`
+      <div class="inad-row" style="cursor:pointer" onclick="preencherPagCliente(${c.id},'${c.nome.replace(/'/g,"\\'")}')">
+        <div class="inad-nome">${c.nome} <span style="color:var(--text3)">[${c.codigo}]</span></div>
+        <div class="inad-saldo">${fmt(c.saldo)}</div>
+      </div>`).join('')||'<div style="padding:8px;color:var(--text3);font-size:12px">Nenhum cliente encontrado</div>';
+  }catch(e){}
+}
+async function preencherPagCliente(id,nome){
+  el('pag-resultado-lista').innerHTML='';
+  el('pag-busca').value=nome;
+  _pagCliId=id;
+  try{
+    const c=await API.get('/clientes/'+id);
+    el('pag-detalhe-card').innerHTML=`
+      <div class="detalhe-nome">${c.nome} [${c.codigo}]</div>
+      <div style="display:flex;gap:20px;margin-top:8px;font-size:12px;">
+        <div><span style="color:var(--text3)">Saldo: </span><strong style="color:var(--red)">${fmt(c.saldo)}</strong></div>
+        <div><span style="color:var(--text3)">Limite: </span>${fmt(c.limite)}</div>
+        <div><span style="color:var(--text3)">Status: </span>${statusBadge(c)}</div>
+      </div>`;
+    el('pag-valor').value='';el('pag-ref').value='';
+    el('pag-err').textContent='';el('pag-ok').textContent='';
+    el('pag-cliente-sel').style.display='block';
+  }catch(e){toast(e.message,'err');}
+}
+async function confirmarPagamento(){
+  const valor=parseFloat(el('pag-valor').value);
+  if(!_pagCliId){el('pag-err').textContent='Selecione um cliente.';return;}
+  if(!valor||valor<=0){el('pag-err').textContent='Informe um valor válido.';return;}
+  try{
+    const r=await API.post('/clientes/'+_pagCliId+'/pagar',{valor,referencia:el('pag-ref').value});
+    el('pag-ok').textContent=`✓ Pagamento de ${fmt(valor)} registrado. Saldo atual: ${fmt(r.saldo_atual)}`;
+    el('pag-err').textContent='';el('pag-valor').value='';
+    preencherPagCliente(_pagCliId,el('pag-busca').value);
+    notificarComunicacoes('pagamento',{valor,saldo:r.saldo_atual});
+  }catch(e){el('pag-err').textContent=e.message;}
+}
+async function quitarTotal(){
+  if(!_pagCliId)return;
+  if(!confirm('Quitar todo o saldo devedor?'))return;
+  try{
+    const r=await API.post('/clientes/'+_pagCliId+'/quitar',{});
+    toast('Saldo quitado!','ok');
+    preencherPagCliente(_pagCliId,el('pag-busca').value);
+    notificarComunicacoes('quitacao',{});
+  }catch(e){toast(e.message,'err');}
+}
+function limparPag(){_pagCliId=null;el('pag-busca').value='';el('pag-resultado-lista').innerHTML='';el('pag-cliente-sel').style.display='none';}
+
+// ── EXTRATO ────────────────────────────────────────────
+let _extCliId=null,_extOffset=0;
+async function buscarClienteExt(){
+  const q=el('ext-busca').value.trim();if(q.length<2)return;
+  try{
+    const lista=await API.get('/clientes?q='+encodeURIComponent(q));
+    el('ext-resultado-lista').innerHTML=lista.slice(0,8).map(c=>`
+      <div class="inad-row" style="cursor:pointer" onclick="carregarExtrato(${c.id},'${c.nome.replace(/'/g,"\\'")}')">
+        <div class="inad-nome">${c.nome} <span style="color:var(--text3)">[${c.codigo}]</span></div>
+        <div class="inad-saldo">${fmt(c.saldo)}</div>
+      </div>`).join('')||'<div style="padding:8px;color:var(--text3);font-size:12px">Nenhum cliente</div>';
+  }catch(e){}
+}
+async function carregarExtrato(id,nome){
+  if(id){_extCliId=id;_extOffset=0;if(nome)el('ext-busca').value=nome;el('ext-resultado-lista').innerHTML='';}
+  if(!_extCliId)return;
+  try{
+    const r=await API.get(`/clientes/${_extCliId}/extrato?limit=20&offset=${_extOffset}`);
+    const c=r.cliente;
+    const pct=c.limite>0?Math.min(100,(c.saldo/c.limite)*100):0;
+    el('ext-detalhe').innerHTML=`
+      <div class="detalhe-nome">${c.nome} [${c.codigo}]</div>
+      <div style="display:flex;gap:20px;margin-top:8px;font-size:12px;flex-wrap:wrap;">
+        <div><span style="color:var(--text3)">Saldo Devedor: </span><strong style="color:var(--red)">${fmt(c.saldo)}</strong></div>
+        <div><span style="color:var(--text3)">Limite: </span>${fmt(c.limite)}</div>
+        <div><span style="color:var(--text3)">Disponível: </span><span style="color:var(--grn)">${fmt(c.limite-c.saldo)}</span></div>
+        <div>${statusBadge(c)}</div>
+      </div>
+      <div class="limite-bar-wrap" style="margin-top:8px;"><div class="limite-bar ${pct>=90?'crit':pct>=70?'warn':''}" style="width:${pct}%"></div></div>`;
+    if(_extOffset===0) el('ext-lista').innerHTML='';
+    el('ext-lista').innerHTML+=r.transacoes.map(renderTx).join('')||'<div style="padding:14px;color:var(--text3);text-align:center;">Sem movimentações</div>';
+    const temMais=(_extOffset+20)<r.total;
+    el('ext-mais').style.display=temMais?'block':'none';
+    _extOffset+=r.transacoes.length;
+    el('ext-conteudo').style.display='block';
+  }catch(e){toast('Erro ao carregar extrato','err');}
+}
+function extCarregarMais(){carregarExtrato();}
+
+// ── INADIMPLÊNCIA ──────────────────────────────────────
+async function carregarInadimplencia(){
+  try{
+    const r=await API.get('/clientes/relatorio/inadimplencia');
+    el('inad-cards').innerHTML=`
+      <div class="card"><div class="card-n">${r.clientes.length}</div><div class="card-l">Com Saldo Aberto</div></div>
+      <div class="card red"><div class="card-n">${fmt(r.total_devedor)}</div><div class="card-l">Total em Aberto</div></div>
+      <div class="card yel"><div class="card-n">${r.total_inadimplentes}</div><div class="card-l">Inadimplentes</div></div>
+      <div class="card red"><div class="card-n">${r.total_bloqueados}</div><div class="card-l">Bloqueados</div></div>`;
+    el('inad-lista').innerHTML=r.clientes.map(c=>`
+      <div class="inad-row">
+        <div class="inad-nome" style="cursor:pointer;color:var(--acc)" onclick="verDetalhe(${c.id})">${c.nome} <span style="color:var(--text3);font-size:11px">[${c.codigo}]</span></div>
+        <div class="inad-dias">${c.dias_atraso}d atraso</div>
+        <div class="inad-saldo">${fmt(c.saldo)}</div>
+        <div>${statusBadge(c)}</div>
+        <div style="display:flex;gap:4px;">
+          ${c.bloqueado?'':`<button class="btn sm d" onclick="abrirBloquear(${c.id})">Bloquear</button>`}
+          <button class="btn sm p" onclick="credTab('pagamentos');setTimeout(()=>preencherPagCliente(${c.id},'${c.nome.replace(/'/g,"\\'")}'),200)">$ Pagar</button>
+        </div>
+      </div>`).join('')||'<div style="padding:14px;color:var(--text3);text-align:center;">Nenhum cliente com saldo em aberto</div>';
+  }catch(e){toast('Erro ao carregar inadimplência','err');}
+}
+async function verificarBloqueios(){
+  try{
+    const r=await API.post('/clientes/sistema/verificar-bloqueios',{});
+    toast(`${r.verificados} clientes verificados. ${r.bloqueados.length} bloqueados automaticamente.`,r.bloqueados.length?'warn':'ok');
+    carregarInadimplencia();
+    if(r.bloqueados.length){
+      notificarComunicacoes('bloqueio_automatico',{nomes:r.bloqueados,quantidade:r.bloqueados.length});
+    }
+  }catch(e){toast(e.message,'err');}
+}
+
+// ── SOLICITAÇÕES DE LIMITE ─────────────────────────────
+async function carregarSolicitacoes(){
+  try{
+    const lista=await API.get('/clientes/solicitacoes/pendentes');
+    const badge=el('badge-sol');
+    if(lista.length){badge.textContent=lista.length;badge.style.display='';}
+    else{badge.style.display='none';}
+    el('cred-sol-lista').innerHTML=lista.map(s=>`
+      <div class="sol-card">
+        <div class="sol-hd">
+          <span style="font-size:13px;font-weight:600">${s.cliente_nome} [${s.cliente_codigo}]</span>
+          <span class="sol-badge pendente">Pendente</span>
+        </div>
+        <div class="sol-meta">
+          Limite atual: <strong>${fmt(s.limite_atual)}</strong> →
+          Solicitado: <strong style="color:var(--acc)">${fmt(s.limite_solicitado)}</strong><br/>
+          Aumento: <strong>+${fmt(s.limite_solicitado-s.limite_atual)}</strong> ·
+          Saldo devedor: <strong style="color:var(--red)">${fmt(s.cliente_saldo)}</strong><br/>
+          ${s.motivo?'Motivo: '+s.motivo+'<br/>':''}
+          Solicitado em: ${fmtData(s.criado_em)}
+        </div>
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <button class="btn sm g" onclick="processarSol(${s.id},'aprovar')">✓ Aprovar</button>
+          <button class="btn sm d" onclick="processarSol(${s.id},'rejeitar')">✗ Rejeitar</button>
+        </div>
+      </div>`).join('')||'<div style="padding:14px;color:var(--text3);text-align:center">Nenhuma solicitação pendente</div>';
+  }catch(e){toast('Erro ao carregar solicitações','err');}
+}
+async function processarSol(sid,acao){
+  const obs=acao==='rejeitar'?prompt('Motivo da rejeição (opcional):'):'';
+  try{
+    await API.post(`/clientes/solicitacoes/${sid}/${acao}`,{observacao:obs||''});
+    toast(acao==='aprovar'?'Limite aprovado!':'Solicitação rejeitada',acao==='aprovar'?'ok':'warn');
+    carregarSolicitacoes();
+    notificarComunicacoes('limite_'+acao,{sid});
+  }catch(e){toast(e.message,'err');}
+}
+
+let _slCliId=null;
+function abrirSolLimite(id,limiteAtual,nome){
+  _slCliId=id;
+  el('sl-cli-id').value=id;
+  el('sl-info').innerHTML=`<strong>${nome}</strong><br/>Limite atual: <strong>${fmt(limiteAtual)}</strong>`;
+  el('sl-valor').value='';el('sl-motivo').value='';el('sl-err').textContent='';
+  abrOv('ov-sol-limite');
+}
+async function confirmarSolicitacao(){
+  const valor=parseFloat(el('sl-valor').value);
+  if(!valor||valor<=0){el('sl-err').textContent='Informe o novo limite.';return;}
+  try{
+    await API.post('/clientes/'+_slCliId+'/solicitar-limite',{limite_solicitado:valor,motivo:el('sl-motivo').value});
+    fechOv('ov-sol-limite');toast('Solicitação enviada para aprovação','ok');
+    carregarSolicitacoes();
+    notificarComunicacoes('solicitacao_limite',{valor});
+  }catch(e){el('sl-err').textContent=e.message;}
+}
+
+// ── BLOQUEADOS ─────────────────────────────────────────
+async function carregarBloqueados(){
+  try{
+    const lista=await API.get('/clientes?bloqueado=1');
+    el('tb-bloqueados').innerHTML=lista.map(c=>`
+      <tr>
+        <td>${c.codigo}</td>
+        <td style="font-family:var(--sans);cursor:pointer;color:var(--acc)" onclick="verDetalhe(${c.id})">${c.nome}</td>
+        <td style="color:var(--red)">${fmt(c.saldo)}</td>
+        <td style="font-family:var(--sans);font-size:11px;color:var(--text3)">${c.motivo_bloqueio||'—'}</td>
+        <td><button class="btn sm g" onclick="desbloquear(${c.id})">Desbloquear</button></td>
+      </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;padding:14px;color:var(--text3)">Nenhuma conta bloqueada</td></tr>';
+  }catch(e){toast('Erro ao carregar bloqueados','err');}
+}
+
+// ── NOTIFICAÇÕES PARA CENTRAL DE COMUNICAÇÕES ──────────
+function notificarComunicacoes(tipo,dados){
+  const CHAVE='pdv_crediario_notif';
+  let notifs=[];
+  try{notifs=JSON.parse(localStorage.getItem(CHAVE)||'[]');}catch{}
+  const msgs={
+    'novo_cliente':{subject:'Novo cliente cadastrado no crediário',body:`O cliente ${dados.nome} (${dados.codigo}) foi cadastrado com limite de ${fmt(dados.limite)}.`},
+    'edicao_cliente':{subject:'Cadastro de cliente atualizado',body:`Os dados do cliente ${dados.nome} foram atualizados.`},
+    'pagamento':{subject:'Pagamento de crediário recebido',body:`Pagamento de ${fmt(dados.valor)} registrado. Novo saldo: ${fmt(dados.saldo)}.`},
+    'quitacao':{subject:'Quitação total de crediário',body:`Saldo do cliente foi quitado na íntegra.`},
+    'bloqueio':{subject:'Conta de crediário bloqueada',body:`Uma conta foi bloqueada. Motivo: ${dados.motivo||'não informado'}.`},
+    'bloqueio_automatico':{subject:`${dados.quantidade} conta(s) bloqueadas automaticamente`,body:`As seguintes contas foram bloqueadas por inadimplência: ${(dados.nomes||[]).join(', ')}.`},
+    'limite_aprovar':{subject:'Solicitação de limite aprovada',body:'Um aumento de limite foi aprovado.'},
+    'limite_rejeitar':{subject:'Solicitação de limite rejeitada',body:'Uma solicitação de aumento de limite foi rejeitada.'},
+    'solicitacao_limite':{subject:'Nova solicitação de aumento de limite',body:`Foi solicitado um aumento de limite para ${fmt(dados.valor||0)}.`},
+  };
+  const m=msgs[tipo];if(!m)return;
+  notifs.unshift({id:Date.now(),tipo,subject:m.subject,body:m.body,from:'Sistema de Crediário',to:'Gerência',read:false,createdAt:new Date().toISOString()});
+  notifs=notifs.slice(0,100); // mantém últimas 100
+  try{localStorage.setItem(CHAVE,JSON.stringify(notifs));}catch{}
+}
+
+// ══════════════════════════════════════════════════════
+// MÓDULO VALES (tipos de vale-benefício + vale-crédito da loja)
+// ══════════════════════════════════════════════════════
+function valTab(nome){
+  document.querySelectorAll('.val-tab').forEach((t,i)=>{
+    const nomes=['dashboard','tipos','emitir','consultar'];
+    t.classList.toggle('ativo', nomes[i]===nome);
+  });
+  document.querySelectorAll('.val-panel').forEach(p=>p.classList.remove('ativo'));
+  const panel=el('val-panel-'+nome);
+  if(panel) panel.classList.add('ativo');
+  if(nome==='dashboard') carregarValDashboard();
+  else if(nome==='tipos') carregarTiposVale();
+  else if(nome==='emitir') resetFormEmitirVale();
+  else if(nome==='consultar') carregarValesCredito();
+}
+
+function valeStatusBadge(v){
+  if(v.status==='cancelado') return '<span class="badge err">Cancelado</span>';
+  if(v.status==='usado') return '<span class="badge bl">Usado</span>';
+  if(v.validade && v.validade < new Date().toISOString().slice(0,10)) return '<span class="badge yel">Expirado</span>';
+  return '<span class="badge ok">Ativo</span>';
+}
+
+// ── DASHBOARD ──────────────────────────────────────────
+async function carregarValDashboard(){
+  try{
+    const r=await API.get('/vales/credito/relatorio/resumo');
+    el('val-dash-cards').innerHTML=`
+      <div class="card"><div class="card-n">${r.ativos_qtd}</div><div class="card-l">Vales Ativos</div></div>
+      <div class="card grn"><div class="card-n">${fmt(r.ativos_saldo)}</div><div class="card-l">Saldo em Aberto</div></div>
+      <div class="card"><div class="card-n">${r.emitidos_hoje_qtd}</div><div class="card-l">Emitidos Hoje (${fmt(r.emitidos_hoje_total)})</div></div>
+      <div class="card yel"><div class="card-n">${r.usados_qtd}</div><div class="card-l">Utilizados</div></div>
+      <div class="card red"><div class="card-n">${r.cancelados_qtd}</div><div class="card-l">Cancelados</div></div>
+    `;
+    const lista=await API.get('/vales/credito');
+    el('val-dash-recentes').innerHTML=lista.slice(0,10).map(v=>`
+      <tr>
+        <td><span style="cursor:pointer;color:var(--acc)" onclick="abrirDetalheVale(${v.id})">${v.codigo}</span></td>
+        <td>${fmt(v.valor_original)}</td>
+        <td>${fmt(v.valor_original-v.saldo)}</td>
+        <td>${fmt(v.saldo)}</td>
+        <td>${valeStatusBadge(v)}</td>
+        <td>${v.cliente_crediario_nome||v.cliente_nome||'—'}</td>
+        <td>${fmtData(v.criado_em)}</td>
+      </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:14px;">Nenhum vale emitido ainda</td></tr>';
+  }catch(e){toast('Erro ao carregar dashboard de vales','err');}
+}
+
+// ── TIPOS DE VALE ────────────────────────────────────────
+async function carregarTiposVale(){
+  try{
+    const tipos=await API.get('/vales/tipos');
+    el('tb-tipos-vale').innerHTML=tipos.map(t=>`
+      <tr>
+        <td>${t.nome}</td>
+        <td><span class="badge ${t.ativo?'ok':'err'}">${t.ativo?'Ativo':'Inativo'}</span></td>
+        <td>
+          <button class="btn sm" onclick="renomearTipoVale(${t.id},'${t.nome.replace(/'/g,"\\'")}')">Renomear</button>
+          <button class="btn sm ${t.ativo?'d':'g'}" onclick="toggleTipoVale(${t.id},${t.ativo})">${t.ativo?'Desativar':'Reativar'}</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--text3);padding:14px;">Nenhum tipo cadastrado</td></tr>';
+  }catch(e){toast('Erro ao carregar tipos de vale','err');}
+}
+
+async function salvarTipoVale(){
+  const nome=el('tv-novo-nome').value.trim();
+  if(!nome){toast('Informe o nome do tipo de vale','warn');return;}
+  try{
+    await API.post('/vales/tipos',{nome});
+    el('tv-novo-nome').value='';
+    toast('Tipo de vale adicionado','ok');
+    carregarTiposVale();
+  }catch(e){toast(e.message,'err');}
+}
+
+async function renomearTipoVale(id,nomeAtual){
+  const novo=prompt('Novo nome para o tipo de vale:',nomeAtual);
+  if(!novo||!novo.trim()||novo.trim()===nomeAtual)return;
+  try{
+    await API.put('/vales/tipos/'+id,{nome:novo.trim()});
+    toast('Tipo de vale atualizado','ok');
+    carregarTiposVale();
+  }catch(e){toast(e.message,'err');}
+}
+
+async function toggleTipoVale(id,ativoAtual){
+  try{
+    await API.put('/vales/tipos/'+id,{ativo:ativoAtual?0:1});
+    toast(ativoAtual?'Tipo desativado':'Tipo reativado','ok');
+    carregarTiposVale();
+  }catch(e){toast(e.message,'err');}
+}
+
+// ── EMITIR VALE-CRÉDITO ──────────────────────────────────
+function resetFormEmitirVale(){
+  el('ve-valor').value='';
+  el('ve-motivo').value='';
+  el('ve-cliente-nome').value='';
+  el('ve-cliente-doc').value='';
+  el('ve-validade').value='';
+  el('ve-obs').value='';
+  el('ve-err').textContent='';
+  el('ve-form-wrap').style.display='block';
+  el('ve-resultado').style.display='none';
+}
+
+async function emitirVale(){
+  const valor=parseFloat(el('ve-valor').value);
+  if(!valor||valor<=0){el('ve-err').textContent='Informe um valor válido.';return;}
+  el('ve-err').textContent='';
+  try{
+    const v=await API.post('/vales/credito',{
+      valor,
+      motivo:el('ve-motivo').value.trim()||null,
+      cliente_nome:el('ve-cliente-nome').value.trim()||null,
+      cliente_documento:el('ve-cliente-doc').value.trim()||null,
+      validade:el('ve-validade').value||null,
+      observacoes:el('ve-obs').value.trim()||null,
+    });
+    el('ve-codigo-gerado').textContent=v.codigo;
+    el('ve-valor-gerado').textContent=fmt(v.valor_original)+(v.cliente_nome?' — '+v.cliente_nome:'');
+    el('ve-form-wrap').style.display='none';
+    el('ve-resultado').style.display='block';
+    toast('Vale emitido: '+v.codigo,'ok');
+  }catch(e){el('ve-err').textContent=e.message;}
+}
+
+// ── CONSULTAR VALE-CRÉDITO ───────────────────────────────
+async function carregarValesCredito(){
+  try{
+    const q=el('vc-busca').value.trim();
+    const status=el('vc-filtro-status').value;
+    let url='/vales/credito?';
+    if(q) url+='q='+encodeURIComponent(q)+'&';
+    if(status) url+='status='+status;
+    const lista=await API.get(url);
+    el('vc-count').textContent=`Vale-Créditos (${lista.length})`;
+    el('tb-vales-credito').innerHTML=lista.map(v=>`
+      <tr>
+        <td>${v.codigo}</td>
+        <td>${fmt(v.valor_original)}</td>
+        <td>${fmt(v.valor_original-v.saldo)}</td>
+        <td>${fmt(v.saldo)}</td>
+        <td>${valeStatusBadge(v)}</td>
+        <td>${v.cliente_crediario_nome?`<span style="cursor:pointer;color:var(--acc)" onclick="verDetalhe(${v.cliente_crediario_id})">◎ ${v.cliente_crediario_nome}</span>`:(v.cliente_nome||'—')}</td>
+        <td>${fmtData(v.criado_em)}</td>
+        <td><button class="btn sm" onclick="abrirDetalheVale(${v.id})">Detalhes</button></td>
+      </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:14px;">Nenhum vale encontrado</td></tr>';
+  }catch(e){toast('Erro ao consultar vales','err');}
+}
+
+// ── DETALHE / CANCELAMENTO (reaproveita o modal ov-detalhe) ─
+async function abrirDetalheVale(id){
+  try{
+    const v=await API.get('/vales/credito/'+id);
+    const cc=v.cliente_crediario;
+    el('det-titulo').textContent='Vale '+v.codigo;
+    el('det-corpo').innerHTML=`
+      <div class="detalhe-card">
+        <div class="detalhe-nome">${v.codigo}</div>
+        <div style="font-size:11px;color:var(--text3)">${v.motivo||'Sem motivo informado'}${v.cliente_nome?' · Cliente: '+v.cliente_nome:''}${v.cliente_documento?' ('+v.cliente_documento+')':''}</div>
+        <div class="detalhe-grid">
+          <div class="detalhe-campo"><label>Valor Original</label><span>${fmt(v.valor_original)}</span></div>
+          <div class="detalhe-campo"><label>Gasto</label><span style="color:var(--red)">${fmt(v.valor_original-v.saldo)}</span></div>
+          <div class="detalhe-campo"><label>Saldo Atual</label><span style="color:var(--grn)">${fmt(v.saldo)}</span></div>
+          <div class="detalhe-campo"><label>Emitido em</label><span>${fmtData(v.criado_em)}</span></div>
+          <div class="detalhe-campo"><label>Emitido por</label><span>${v.criado_por||'—'}</span></div>
+          ${v.validade?`<div class="detalhe-campo"><label>Validade</label><span>${v.validade.split('-').reverse().join('/')}</span></div>`:''}
+          ${v.observacoes?`<div class="detalhe-campo"><label>Observações</label><span>${v.observacoes}</span></div>`:''}
+        </div>
+        ${valeStatusBadge(v)}
+      </div>
+      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Conta de Crediário</div>
+      <div class="detalhe-card" style="margin-bottom:16px;">
+        ${cc ? `
+          <div class="detalhe-nome" style="cursor:pointer;color:var(--acc)" onclick="verDetalhe(${cc.id})">◎ ${cc.nome} [${cc.codigo}]</div>
+          <div style="display:flex;gap:20px;margin-top:6px;font-size:12px;">
+            <div><span style="color:var(--text3)">Saldo devedor: </span><strong style="color:${cc.saldo>0?'var(--red)':'var(--grn)'}">${fmt(cc.saldo)}</strong></div>
+            ${cc.bloqueado?'<span class="badge err">Bloqueado</span>':''}
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            ${(v.status==='ativo' && v.saldo>0 && cc.saldo>0 && !cc.bloqueado) ? `<button class="btn sm p" onclick="abrirPagarCrediarioComVale(${v.id})">Pagar Conta com este Vale</button>` : ''}
+            ${v.status==='ativo' ? `<button class="btn sm d" onclick="desassociarVale(${v.id})">Desassociar</button>` : ''}
+          </div>
+        ` : `
+          <div style="font-size:12px;color:var(--text3);margin-bottom:10px;">Nenhuma conta de crediário associada a este vale.</div>
+          ${v.status==='ativo' ? `<button class="btn sm p" onclick="fechOv('ov-detalhe');abrirAssociarVale(${v.id})">Associar Conta de Crediário</button>` : ''}
+        `}
+      </div>
+      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Histórico</div>
+      <div>${v.transacoes.length?v.transacoes.map(renderTxVale).join(''):'<div style="padding:10px;color:var(--text3);font-size:12px;">Nenhuma movimentação</div>'}</div>
+    `;
+    el('det-acoes').innerHTML = v.status==='ativo'
+      ? `<button class="btn sm d" onclick="fechOv('ov-detalhe');cancelarVale(${v.id})">Cancelar Vale</button>`
+      : '';
+    abrOv('ov-detalhe');
+  }catch(e){toast('Erro ao carregar detalhes do vale','err');}
+}
+
+function renderTxVale(tx){
+  const positivo = tx.tipo==='emissao' || tx.tipo==='estorno';
+  return `<div class="tx-row">
+    <div>
+      <span class="tx-tipo ${tx.tipo}">${tx.tipo}</span>
+      <div class="tx-desc">${tx.descricao||''}</div>
+      <div class="tx-data">${fmtData(tx.data)}</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="tx-valor ${positivo?'pagamento':'compra'}">${positivo?'+':'-'}${fmt(tx.valor)}</div>
+      <div style="font-size:10px;color:var(--text3)">Saldo: ${fmt(tx.saldo_posterior)}</div>
+    </div>
+  </div>`;
+}
+
+async function cancelarVale(id){
+  const motivo=prompt('Motivo do cancelamento (opcional):')||'';
+  if(!confirm('Cancelar este vale-crédito? Esta ação não pode ser desfeita.'))return;
+  try{
+    await API.post('/vales/credito/'+id+'/cancelar',{motivo});
+    toast('Vale cancelado','ok');
+    carregarValesCredito();
+    carregarValDashboard();
+  }catch(e){toast(e.message,'err');}
+}
+
+// ── ASSOCIAÇÃO COM CONTA DE CREDIÁRIO ────────────────────
+let _valeAssociarId=null;
+function abrirAssociarVale(valeId){
+  _valeAssociarId=valeId;
+  el('va-busca').value='';
+  el('va-resultado-lista').innerHTML='';
+  abrOv('ov-vale-associar');
+  setTimeout(()=>el('va-busca').focus(),80);
+}
+async function buscarClienteParaVale(){
+  const q=el('va-busca').value.trim();if(q.length<2)return;
+  try{
+    const lista=await API.get('/clientes?q='+encodeURIComponent(q));
+    el('va-resultado-lista').innerHTML=lista.slice(0,8).map(c=>`
+      <div class="inad-row" style="cursor:pointer" onclick="confirmarAssociarVale(${c.id},'${c.nome.replace(/'/g,"\\'")}')">
+        <div class="inad-nome">${c.nome} <span style="color:var(--text3)">[${c.codigo}]</span></div>
+        <div class="inad-saldo">${fmt(c.saldo)}</div>
+      </div>`).join('')||'<div style="padding:8px;color:var(--text3);font-size:12px">Nenhum cliente encontrado</div>';
+  }catch(e){}
+}
+async function confirmarAssociarVale(clienteId,nome){
+  try{
+    await API.post('/vales/credito/'+_valeAssociarId+'/associar-crediario',{cliente_crediario_id:clienteId});
+    fechOv('ov-vale-associar');
+    toast('Vale associado a '+nome,'ok');
+    abrirDetalheVale(_valeAssociarId);
+    carregarValesCredito();
+  }catch(e){toast(e.message,'err');}
+}
+async function desassociarVale(valeId){
+  if(!confirm('Remover a associação deste vale com a conta de crediário?'))return;
+  try{
+    await API.post('/vales/credito/'+valeId+'/associar-crediario',{cliente_crediario_id:null});
+    toast('Associação removida','ok');
+    abrirDetalheVale(valeId);
+    carregarValesCredito();
+  }catch(e){toast(e.message,'err');}
+}
+
+// ── PAGAR CONTA DE CREDIÁRIO COM O VALE ──────────────────
+let _valePagarId=null;
+async function abrirPagarCrediarioComVale(valeId){
+  _valePagarId=valeId;
+  try{
+    const v=await API.get('/vales/credito/'+valeId);
+    const c=v.cliente_crediario;
+    const sugestao=Math.min(v.saldo,c.saldo);
+    el('vpc-info').innerHTML=`
+      <div class="detalhe-nome">${c.nome} [${c.codigo}]</div>
+      <div style="display:flex;gap:20px;margin-top:8px;font-size:12px;">
+        <div><span style="color:var(--text3)">Saldo devedor: </span><strong style="color:var(--red)">${fmt(c.saldo)}</strong></div>
+        <div><span style="color:var(--text3)">Saldo do vale: </span><strong style="color:var(--grn)">${fmt(v.saldo)}</strong></div>
+      </div>`;
+    el('vpc-valor').value=sugestao.toFixed(2);
+    el('vpc-err').textContent='';
+    abrOv('ov-vale-pagar-crediario');
+  }catch(e){toast('Erro ao carregar vale','err');}
+}
+async function confirmarPagarCrediarioComVale(){
+  const valor=parseFloat(el('vpc-valor').value);
+  if(!valor||valor<=0){el('vpc-err').textContent='Informe um valor válido.';return;}
+  try{
+    await API.post('/vales/credito/'+_valePagarId+'/pagar-crediario',{valor});
+    fechOv('ov-vale-pagar-crediario');
+    toast('Pagamento registrado','ok');
+    abrirDetalheVale(_valePagarId);
+    carregarValDashboard();
+  }catch(e){el('vpc-err').textContent=e.message;}
+}
+
+// ══════════════════════════════════════════════════════
+// MÓDULO BACKUP (integrado do antigo /backup)
+// ══════════════════════════════════════════════════════
+// ── SUB-ABAS ─────────────────────────────────────────────
+let _historicoCache=[], _uploadBase64=null, _uploadNome=null, _alvoRestauro=null;
+function bkpTab(nome){
+  document.querySelectorAll('.bkp-tab').forEach((t,i)=>{
+    const nomes=['dashboard','manual','automatico','historico','restaurar'];
+    t.classList.toggle('ativo', nomes[i]===nome);
+  });
+  document.querySelectorAll('.bkp-panel').forEach(p=>p.classList.remove('ativo'));
+  const panel=el('bkp-panel-'+nome);
+  if(panel) panel.classList.add('ativo');
+  if(nome==='dashboard') bkpCarregarDashboard();
+  else if(nome==='automatico') carregarConfigAuto();
+  else if(nome==='historico') bkpCarregarHistorico();
+}
+
+// ── DASHBOARD ──────────────────────────────────────────
+async function bkpCarregarDashboard(){
+  try{
+    const r=await API.get('/backup');
+    _historicoCache=r.historico;
+    const ultimo=r.historico[0];
+    el('bkp-dash-cards').innerHTML=`
+      <div class="card"><div class="card-n">${r.total}</div><div class="card-l">Backups Armazenados</div></div>
+      <div class="card"><div class="card-n">${fmtBytes(r.tamanho_total)}</div><div class="card-l">Espaço Utilizado</div></div>
+      <div class="card ${r.config.auto_ativado?'grn':'yel'}"><div class="card-n">${r.config.auto_ativado?'Ativo':'Inativo'}</div><div class="card-l">Backup Automático</div></div>
+      <div class="card"><div class="card-n" style="font-size:13px;">${ultimo?fmtData(ultimo.criado_em):'Nunca'}</div><div class="card-l">Último Backup</div></div>
+    `;
+    el('dash-recentes').innerHTML=r.historico.slice(0,5).map(b=>`
+      <tr><td>${fmtData(b.criado_em)}</td><td><span class="badge ${b.tipo}">${b.tipo}</span></td>
+      <td style="font-family:var(--sans)">${b.descricao||'—'}</td><td>${fmtBytes(b.tamanho)}</td></tr>
+    `).join('')||'<tr><td colspan="4" style="text-align:center;padding:14px;color:var(--text3)">Nenhum backup ainda. Crie o primeiro em "Backup Manual".</td></tr>';
+  }catch(e){toast('Erro ao carregar dashboard: '+e.message,'err');}
+}
+
+// ── BACKUP MANUAL ──────────────────────────────────────
+async function criarBackupManual(){
+  const btn=el('man-btn');
+  el('man-err').textContent='';el('man-ok').textContent='';
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>Criando backup...';
+  try{
+    const r=await API.post('/backup',{descricao:el('man-desc').value.trim()});
+    el('man-ok').textContent=`✓ Backup criado: ${r.arquivo} (${fmtBytes(r.tamanho)})`;
+    el('man-desc').value='';
+    toast('Backup manual criado com sucesso','ok');
+  }catch(e){
+    el('man-err').textContent=e.message;
+  }
+  btn.disabled=false;btn.textContent='＋ Criar Backup Agora';
+}
+
+// ── BACKUP AUTOMÁTICO ──────────────────────────────────
+let _autoAtivado=false;
+async function carregarConfigAuto(){
+  try{
+    const r=await API.get('/backup');
+    _autoAtivado=r.config.auto_ativado;
+    atualizarToggleVisual();
+    el('auto-intervalo').value=r.config.intervalo_horas;
+    el('auto-manter').value=r.config.manter_qtd;
+    el('auto-info').textContent=r.config.ultima_execucao
+      ? `Último backup automático: ${fmtData(r.config.ultima_execucao)}`
+      : 'Nenhum backup automático executado ainda.';
+  }catch(e){toast('Erro ao carregar configuração: '+e.message,'err');}
+}
+function atualizarToggleVisual(){
+  el('auto-toggle').className='toggle'+(_autoAtivado?' on':'');
+  el('auto-status-label').textContent=_autoAtivado?'Ativado':'Desativado';
+}
+function alternarAuto(){ _autoAtivado=!_autoAtivado; atualizarToggleVisual(); }
+async function salvarConfigAuto(){
+  el('auto-err').textContent='';el('auto-ok').textContent='';
+  const intervalo_horas=parseFloat(el('auto-intervalo').value);
+  const manter_qtd=parseInt(el('auto-manter').value);
+  if(!(manter_qtd>0)){el('auto-err').textContent='Quantidade a manter deve ser maior que zero.';return;}
+  try{
+    await API.put('/backup/config',{auto_ativado:_autoAtivado,intervalo_horas,manter_qtd});
+    el('auto-ok').textContent='✓ Configuração salva.';
+    toast('Configuração de backup automático atualizada','ok');
+    carregarConfigAuto();
+  }catch(e){el('auto-err').textContent=e.message;}
+}
+
+// ── HISTÓRICO ──────────────────────────────────────────
+async function bkpCarregarHistorico(){
+  try{
+    const r=await API.get('/backup');
+    _historicoCache=r.historico;
+    el('hist-count').textContent=`Histórico de Backups (${r.total})`;
+    el('bkp-tb-historico').innerHTML=r.historico.map(b=>`
+      <tr>
+        <td>${fmtData(b.criado_em)}</td>
+        <td><span class="badge ${b.tipo}">${b.tipo}</span></td>
+        <td style="font-family:var(--sans)">${b.descricao||'—'}</td>
+        <td>${fmtBytes(b.tamanho)}</td>
+        <td style="font-family:var(--sans)">${b.criado_por}</td>
+        <td style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button class="btn sm" onclick="baixarBackup('${b.arquivo}')">↓ Baixar</button>
+          <button class="btn sm d" onclick="abrirConfirmacaoRestauracao('${b.arquivo}','historico')">↺ Restaurar</button>
+          <button class="btn sm" onclick="excluirBackup('${b.arquivo}')">🗑</button>
+        </td>
+      </tr>`).join('')||'<tr><td colspan="6" style="text-align:center;padding:14px;color:var(--text3)">Nenhum backup no histórico</td></tr>';
+  }catch(e){toast('Erro ao carregar histórico: '+e.message,'err');}
+}
+function baixarBackup(arquivo){
+  const token=API.getToken();
+  // usa fetch+blob para poder enviar o header Authorization (link direto não permite headers)
+  fetch('/api/backup/'+encodeURIComponent(arquivo)+'/download',{headers:{'Authorization':'Bearer '+token}})
+    .then(r=>{ if(!r.ok) throw new Error('Falha ao baixar backup'); return r.blob(); })
+    .then(blob=>{
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;a.download=arquivo;document.body.appendChild(a);a.click();
+      document.body.removeChild(a);URL.revokeObjectURL(url);
+    })
+    .catch(e=>toast(e.message,'err'));
+}
+async function excluirBackup(arquivo){
+  if(!confirm('Excluir este backup permanentemente?\\n\\n'+arquivo))return;
+  try{ await API.del('/backup/'+encodeURIComponent(arquivo)); toast('Backup excluído','ok'); bkpCarregarHistorico(); bkpCarregarDashboard(); }
+  catch(e){ toast('Erro ao excluir: '+e.message,'err'); }
+}
+
+// ── RESTAURAÇÃO ────────────────────────────────────────
+function abrirConfirmacaoRestauracao(arquivo,origem){
+  _alvoRestauro={arquivo,origem};
+  el('restauro-confirm-texto').value='';
+  el('restauro-err').textContent='';
+  el('restauro-alvo-info').innerHTML = origem==='historico'
+    ? `Restaurando a partir de: <strong>${arquivo}</strong>`
+    : `Restaurando a partir do arquivo enviado: <strong>${_uploadNome||'arquivo selecionado'}</strong>`;
+  abrOv('ov-confirmar-restauro');
+}
+async function executarRestauracao(){
+  const texto=el('restauro-confirm-texto').value.trim();
+  if(texto!=='RESTAURAR'){ el('restauro-err').textContent='Digite exatamente RESTAURAR para confirmar.'; return; }
+  const btn=el('restauro-btn');
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>Restaurando...';
+  try{
+    let r;
+    if(_alvoRestauro.origem==='historico'){
+      r=await API.post('/backup/'+encodeURIComponent(_alvoRestauro.arquivo)+'/restaurar',{confirmacao:'RESTAURAR'});
+    }else{
+      r=await API.post('/backup/restaurar-upload',{confirmacao:'RESTAURAR',conteudo_base64:_uploadBase64,nome_original:_uploadNome});
+    }
+    fechOv('ov-confirmar-restauro');
+    toast(r.mensagem,'ok');
+    resetUpload();
+    bkpCarregarDashboard();bkpCarregarHistorico();
+  }catch(e){
+    el('restauro-err').textContent=e.message;
+  }
+  btn.disabled=false;btn.textContent='Restaurar Agora';
+}
+
+// ── UPLOAD DE ARQUIVO ──────────────────────────────────
+function arquivoSelecionado(file){
+  el('upload-err').textContent='';
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const base64=ev.target.result.split(',')[1];
+    _uploadBase64=base64;
+    _uploadNome=file.name;
+    el('upload-label').innerHTML=`📄 <strong>${file.name}</strong> (${fmtBytes(file.size)})<br/><span style="font-size:10px;">Clique para trocar o arquivo</span>`;
+    el('upload-btn').style.display='inline-block';
+  };
+  reader.onerror=function(){ el('upload-err').textContent='Não foi possível ler o arquivo.'; };
+  reader.readAsDataURL(file);
+}
+function resetUpload(){
+  _uploadBase64=null;_uploadNome=null;
+  el('upload-input').value='';
+  el('upload-label').innerHTML='📁 Clique para selecionar um arquivo .sqlite<br/><span style="font-size:10px;">ou arraste e solte aqui</span>';
+  el('upload-btn').style.display='none';
+}
+const uploadArea=el('upload-area');
+uploadArea.addEventListener('dragover',e=>{e.preventDefault();uploadArea.classList.add('arrastando');});
+uploadArea.addEventListener('dragleave',()=>uploadArea.classList.remove('arrastando'));
+uploadArea.addEventListener('drop',e=>{
+  e.preventDefault();uploadArea.classList.remove('arrastando');
+  if(e.dataTransfer.files.length) arquivoSelecionado(e.dataTransfer.files[0]);
+});
+
+
+window.addEventListener('load', async () => {
+  const u = API.getUsuario();
+  const t = API.getToken();
+  if (u && t && u.cargo !== 'operador') {
+    try {
+      await API.get('/auth/me');
+      el('tela-login').style.display = 'none';
+      el('app').style.display = 'flex';
+      el('topo-u').textContent = u.nome + ' [' + u.cargo + ']';
+      aplicarVisibilidadePorCargo(u.cargo);
+      conectarSocket();
+      irPara('dashboard');
+      carregarSolicitacoes();
+    } catch {
+      API.limparToken();
+      setTimeout(() => el('l-login').focus(), 100);
+    }
+  }
+});
+</script>
+</body>
+</html>

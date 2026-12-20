@@ -1,0 +1,11 @@
+{
+  "appId": "com.supermercadosoares.pdv",
+  "productName": "PDV Soares",
+  "extraMetadata": { "name": "pdv-soares-caixa", "main": "electron/apps/pdv.js" },
+  "directories": { "output": "dist/pdv" },
+  "files": ["electron/**/*", "backend/**/*", "frontend/**/*", "assets/**/*", "package.json", "!backend/database/database.sqlite", "!backend/database/backups/**"],
+  "win": { "target": "nsis", "icon": "assets/icon-pdv.ico" },
+  "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "PDV Soares" },
+  "linux": { "target": "AppImage", "icon": "assets/icon-pdv.png", "category": "Office" },
+  "mac": { "target": "dmg", "icon": "assets/icon-pdv.png" }
+}
